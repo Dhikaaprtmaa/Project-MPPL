@@ -1,0 +1,42 @@
+/* src/pages/tipsBelajar.module.css */
+.tipsContainer {
+    padding: 20px;
+}
+
+.tipsContainer h1 {
+    text-align: center;
+    margin-bottom: 40px;
+    color: var(--color-primary-dark);
+}
+
+.tipsGrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+}
+
+.tipCard {
+    background-color: var(--color-secondary); 
+    color: var(--color-white);
+    padding: 25px;
+    border-radius: 15px;
+    min-height: 180px;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s;
+}
+.tipCard:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+.tipTitle {
+    font-size: 1.4em;
+    margin-top: 0;
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
+.tipDesc {
+    font-size: 1em;
+    line-height: 1.5;
+}

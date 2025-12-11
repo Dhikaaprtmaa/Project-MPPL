@@ -1,0 +1,79 @@
+/* src/pages/jadwal.module.css */
+.jadwalContainer {
+    padding: 20px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding: 20px;
+    background: linear-gradient(to right, #f0f8ff, #e0f2ff);
+    border-radius: 15px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+}
+
+.header h1 {
+    color: var(--color-primary-dark);
+    margin: 0;
+}
+
+.addButton {
+    padding: 10px 20px;
+    background-color: var(--color-secondary);
+    color: var(--color-white);
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+.addButton:hover {
+    background-color: #3a75b8;
+}
+
+.scheduleList {
+    background-color: var(--color-white);
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    padding: 20px 30px;
+}
+
+.scheduleItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--color-gray-light);
+}
+
+.scheduleItem:last-child {
+    border-bottom: none;
+}
+
+.subject {
+    font-size: 1.1em;
+    color: var(--color-primary-dark);
+    font-weight: 500;
+    margin: 0;
+    flex-grow: 1;
+}
+
+.time {
+    font-weight: bold;
+    color: #555;
+    margin-right: 50px;
+}
+
+.actions {
+    display: flex;
+    gap: 15px;
+}
+
+.actionIcon {
+    cursor: pointer;
+    color: var(--color-secondary);
+    font-size: 1.2em;
+}

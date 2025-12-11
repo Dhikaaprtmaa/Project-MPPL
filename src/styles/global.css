@@ -1,0 +1,58 @@
+/* src/styles/global.css */
+:root {
+    --color-primary-light: #e0f2ff;
+    --color-primary-dark: #2c5f96;
+    --color-secondary: #4a90e2;
+    --color-background-start: #f0f8ff;
+    --color-background-end: #add8e6;
+    --color-text-dark: #333;
+    --color-white: #fff;
+    --color-gray-light: #eee;
+    --color-gray-border: #ddd;
+    --color-success: #6b8e23;
+}
+
+body {
+    margin: 0;
+    font-family: 'Roboto', sans-serif; /* Menggunakan font yang umum */
+    background: linear-gradient(to bottom right, var(--color-background-start), var(--color-background-end));
+    min-height: 100vh;
+    color: var(--color-text-dark);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* Base Input Styling */
+input[type="text"], input[type="email"], input[type="password"], input[type="time"] {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 8px;
+    border: 1px solid var(--color-gray-border);
+    box-sizing: border-box;
+    font-size: 1em;
+    outline: none;
+    transition: border-color 0.3s;
+}
+input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus, input[type="time"]:focus {
+    border-color: var(--color-secondary);
+}
+
+/* Base Primary Button Styling (Kelas global yang digunakan di Login) */
+.primary-button {
+    padding: 12px 25px;
+    background-color: var(--color-secondary);
+    color: var(--color-white);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.3s;
+    width: 100%; /* Default width for forms */
+}
+
+.primary-button:hover {
+    background-color: #3a75b8;
+}

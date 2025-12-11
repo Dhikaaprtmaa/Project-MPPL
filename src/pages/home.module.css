@@ -1,0 +1,91 @@
+/* src/pages/home.module.css */
+.homePage {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 50px;
+}
+
+.cardContainer {
+    display: flex;
+    width: 80%;
+    max-width: 1100px;
+    min-height: 550px;
+    background: linear-gradient(to bottom right, #f0f8ff, #c9e6ff);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+}
+
+.leftSection {
+    flex: 1;
+    padding: 60px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.mainTitle {
+    font-size: 2.5em;
+    color: var(--color-primary-dark);
+    margin-bottom: 15px;
+    line-height: 1.2;
+}
+
+.subText {
+    font-size: 1.2em;
+    color: #555;
+    margin-bottom: 40px;
+}
+
+.authLinks a {
+    padding: 12px 30px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: bold;
+    margin-right: 15px;
+    transition: all 0.3s;
+}
+
+.loginLink {
+    background-color: var(--color-secondary);
+    color: var(--color-white);
+}
+.loginLink:hover {
+    background-color: #3a75b8;
+}
+
+.signupLink {
+    border: 2px solid var(--color-secondary);
+    color: var(--color-secondary);
+}
+.signupLink:hover {
+    background-color: var(--color-secondary);
+    color: var(--color-white);
+}
+
+.rightSection {
+    flex: 1;
+    background: linear-gradient(to bottom, var(--color-secondary), var(--color-primary-dark));
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.logoBox {
+    color: var(--color-white);
+    text-align: center;
+}
+
+.logoTitle {
+    font-size: 1.2em;
+    font-weight: 300;
+    margin-bottom: -10px;
+}
+
+.logoText {
+    font-size: 4em;
+    font-style: italic;
+    font-weight: 900;
+}
