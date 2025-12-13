@@ -1,42 +1,257 @@
 /* src/pages/tipsBelajar.module.css */
-.tipsContainer {
-    padding: 20px;
+
+.tipsPage {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    width: 100%;
+    background-color: #f0f8ff; 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow-x: hidden;
 }
 
-.tipsContainer h1 {
+/* --- NAVBAR --- */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    background-color: #ecf3ff;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    z-index: 100;
+    position: sticky;
+    top: 0;
+}
+
+.leftNav, .rightNav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.logoImage {
+    max-width: 120px;
+    height: auto;
+}
+
+.menuToggle {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    padding: 5px;
+    border-radius: 5px;
+    transition: background 0.2s;
+}
+.menuToggle:hover { background-color: #f0f0f0; }
+
+.searchBar {
+    position: relative;
+    width: 300px;
+    display: flex;
+    align-items: center;
+}
+
+.searchBar input {
+    width: 100%;
+    padding: 8px 35px 8px 15px;
+    border-radius: 20px;
+    border: 1px solid #cbd5e1;
+    background-color: #f8fafc;
+    outline: none;
+    color: #334155;
+    font-size: 0.9em;
+}
+
+.searchBtn {
+    position: absolute;
+    right: 10px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1em;
+    color: #3b82f6;
+}
+
+.profileIcon {
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+.profileIcon:hover { transform: scale(1.05); }
+
+.avatarPlaceholder {
+    width: 40px;
+    height: 40px;
+    background-color: #93c5fd; 
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-size: 1.2em;
+    border: 2px solid white;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+/* --- SIDEBAR --- */
+.contentWrapper {
+    display: flex;
+    flex: 1;
+    position: relative;
+}
+
+.sidebar {
+    width: 0;
+    background-color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    padding-top: 20px;
+    transition: width 0.3s ease, padding 0.3s ease; 
+    overflow: hidden;
+    white-space: nowrap;
+    border-right: 1px solid #e2e8f0;
+    height: calc(100vh - 80px);
+}
+
+.sidebar.open {
+    width: 240px;
+    padding-right: 10px;
+}
+
+.navMenu {
+    display: flex;
+    flex-direction: column;
+    width: 240px;
+}
+
+.navItem {
+    display: flex;
+    align-items: center;
+    padding: 15px 25px;
+    font-size: 1em;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    gap: 15px;
+    user-select: none;
+    border-left: 4px solid transparent;
+}
+
+.navItem:hover {
+    color: #3b82f6;
+    background-color: #f8fafc;
+}
+
+.active {
+    background-color: #eff6ff; 
+    color: #3b82f6;
+    border-left: 4px solid #3b82f6;
+}
+
+/* --- MAIN CONTENT (TIPS) --- */
+.mainContent {
+    flex-grow: 1;
+    /* Gradient Background */
+    background: linear-gradient(120deg, #ffffff 0%, #9fc2db 40%, #7cbdff 100%);
+    padding: 40px 50px;
+    display: flex;
+    flex-direction: column;
+}
+
+.pageTitle {
+    font-size: 2em;
+    font-weight: 700;
+    color: #1e40af; /* Biru lebih gelap agar terbaca jelas */
     text-align: center;
     margin-bottom: 40px;
-    color: var(--color-primary-dark);
+    text-shadow: 0 1px 2px rgba(255,255,255,0.5);
 }
 
+/* Grid Layout */
 .tipsGrid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    /* Responsive: minimal 300px per kolom, menyesuaikan layar */
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: 30px;
+    max-width: 1100px;
+    margin: 0 auto;
+    width: 100%;
 }
 
+/* Card Style Modern (Glassmorphism) */
 .tipCard {
-    background-color: var(--color-secondary); 
-    color: var(--color-white);
-    padding: 25px;
-    border-radius: 15px;
-    min-height: 180px;
-    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
-    transition: transform 0.3s;
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    color: #1e293b;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
 }
+
 .tipCard:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    transform: translateY(-8px);
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 15px 35px rgba(59, 130, 246, 0.15);
+    border-color: #fff;
+}
+
+.cardHeader {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.cardIcon {
+    font-size: 2em;
+    background-color: #eff6ff;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
 }
 
 .tipTitle {
-    font-size: 1.4em;
-    margin-top: 0;
-    margin-bottom: 10px;
-    font-weight: bold;
+    font-size: 1.3em;
+    margin: 0;
+    font-weight: 700;
+    color: #1e3a8a;
 }
 
 .tipDesc {
     font-size: 1em;
-    line-height: 1.5;
+    line-height: 1.6;
+    color: #475569;
+    margin: 0;
+}
+
+/* Responsiveness */
+@media (max-width: 768px) {
+    .navbar { padding: 15px; }
+    .searchBar { display: none; }
+    
+    .sidebar.open {
+        position: absolute;
+        height: 100%;
+        z-index: 50;
+        box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+    }
+    
+    .mainContent { padding: 20px; }
+    
+    .tipsGrid {
+        grid-template-columns: 1fr; /* 1 Kolom di HP */
+    }
+    
+    .pageTitle {
+        font-size: 1.8em;
+        margin-bottom: 30px;
+    }
 }

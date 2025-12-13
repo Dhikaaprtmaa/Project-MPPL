@@ -1,82 +1,314 @@
 /* src/pages/statistik.module.css */
-.statistikContainer {
-    padding: 20px;
+
+.statistikPage {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    width: 100%;
+    background-color: #f0f8ff; 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow-x: hidden;
 }
 
-.card {
-    background-color: var(--color-white);
+/* --- NAVBAR (Konsisten) --- */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    background-color: #ecf3ff;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    z-index: 100;
+    position: sticky;
+    top: 0;
+}
+
+.leftNav, .rightNav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.logoImage {
+    max-width: 120px;
+    height: auto;
+}
+
+.menuToggle {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    padding: 5px;
+    border-radius: 5px;
+    transition: background 0.2s;
+}
+.menuToggle:hover { background-color: #f0f0f0; }
+
+.searchBar {
+    position: relative;
+    width: 300px;
+    display: flex;
+    align-items: center;
+}
+
+.searchBar input {
+    width: 100%;
+    padding: 8px 35px 8px 15px;
+    border-radius: 20px;
+    border: 1px solid #cbd5e1;
+    background-color: #f8fafc;
+    outline: none;
+    color: #334155;
+    font-size: 0.9em;
+}
+
+.searchBtn {
+    position: absolute;
+    right: 10px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1em;
+    color: #3b82f6;
+}
+
+.profileIcon {
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+.profileIcon:hover { transform: scale(1.05); }
+
+.avatarPlaceholder {
+    width: 40px;
+    height: 40px;
+    background-color: #93c5fd; 
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-size: 1.2em;
+    border: 2px solid white;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+/* --- SIDEBAR --- */
+.contentWrapper {
+    display: flex;
+    flex: 1;
+    position: relative;
+}
+
+.sidebar {
+    width: 0;
+    background-color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    padding-top: 20px;
+    transition: width 0.3s ease, padding 0.3s ease; 
+    overflow: hidden;
+    white-space: nowrap;
+    border-right: 1px solid #e2e8f0;
+    height: calc(100vh - 80px);
+}
+
+.sidebar.open {
+    width: 240px;
+    padding-right: 10px;
+}
+
+.navMenu {
+    display: flex;
+    flex-direction: column;
+    width: 240px;
+}
+
+.navItem {
+    display: flex;
+    align-items: center;
+    padding: 15px 25px;
+    font-size: 1em;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    gap: 15px;
+    user-select: none;
+    border-left: 4px solid transparent;
+}
+
+.navItem:hover {
+    color: #3b82f6;
+    background-color: #f8fafc;
+}
+
+.active {
+    background-color: #eff6ff; 
+    color: #3b82f6;
+    border-left: 4px solid #3b82f6;
+}
+
+/* --- MAIN CONTENT (STATISTIK) --- */
+.mainContent {
+    flex-grow: 1;
+    background: linear-gradient(120deg, #ffffff 0%, #9fc2db 40%, #7cbdff 100%);
+    padding: 40px 50px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.pageTitle {
+    font-size: 2em;
+    font-weight: 700;
+    color: #60a5fa; 
+    margin: 0 0 30px 0;
+    text-align: center;
+    width: 100%;
+}
+
+.statsContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto; /* KUNCI TENGAH */
+}
+
+/* Glassy Card Style */
+.glassCard {
+    background: rgba(255, 255, 255, 0.45); 
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 20px;
     padding: 30px;
-    border-radius: 15px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    margin-bottom: 30px;
+    box-shadow: 0 8px 32px rgba(31, 38, 135, 0.05);
 }
 
+/* Total Time Card */
 .totalTimeCard {
     text-align: center;
-    background: linear-gradient(to right, #e0f2ff, #c9e6ff);
-    padding: 40px;
+    /* Sedikit tint biru agar menonjol */
+    background: linear-gradient(135deg, rgba(255,255,255,0.6) 0%, rgba(224, 242, 254, 0.5) 100%);
 }
 
-.totalTimeCard h1 {
-    font-size: 1.5em;
-    font-weight: 400;
-    margin-bottom: 5px;
-}
-
-.totalTimeCard h2 {
-    font-size: 2.5em;
-    color: var(--color-primary-dark);
-    margin-top: 5px;
-}
-
-.chartTitle {
-    color: var(--color-primary-dark);
+.cardTitle {
+    font-size: 1.2em;
     font-weight: 500;
-    margin-bottom: 20px;
+    color: #64748b;
+    margin-bottom: 15px;
+}
+
+.timeDisplay {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 10px;
+    color: #1e3a8a; /* Biru Tua */
+}
+
+.bigNumber {
+    font-size: 3.5em;
+    font-weight: 800;
+}
+
+.unit {
+    font-size: 1.2em;
+    font-weight: 600;
+    color: #475569;
+}
+
+/* Chart Card */
+.chartTitle {
+    color: #1e293b;
+    font-weight: 700;
+    margin-bottom: 30px;
+    font-size: 1.3em;
 }
 
 .barChart {
     display: flex;
     justify-content: space-around;
     align-items: flex-end;
-    height: 300px;
-    padding: 0 20px;
-    border-bottom: 2px solid var(--color-gray-border);
+    height: 300px; /* Tinggi area grafik */
+    padding-bottom: 20px;
+    border-bottom: 2px solid rgba(148, 163, 184, 0.3); /* Garis bawah transparan */
 }
 
 .barGroup {
-    width: 10%;
+    width: 8%;
     height: 100%;
     display: flex;
     flex-direction: column;
+    justify-content: flex-end;
     align-items: center;
     position: relative;
-    justify-content: flex-end;
+    /* group: hover;  Untuk trigger tooltip nanti */
 }
 
 .bar {
-    width: 60%;
-    background-color: var(--color-secondary);
-    border-radius: 5px 5px 0 0;
-    transition: height 0.5s ease-out;
-    margin-top: auto; 
-    z-index: 1;
+    width: 100%;
+    border-radius: 8px 8px 0 0;
+    /* Gradient Batang Grafik */
+    background: linear-gradient(to top, #3b82f6, #93c5fd);
+    transition: height 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); /* Efek membal saat load */
+    position: relative;
 }
 
-.barOverlay {
-    width: 60%;
-    background-color: var(--color-primary-light); 
-    border-radius: 5px 5px 0 0;
-    position: absolute;
-    top: 0;
-    left: 20%;
-    z-index: 0;
+.bar:hover {
+    background: linear-gradient(to top, #2563eb, #60a5fa);
+    filter: brightness(1.1);
 }
 
 .dayLabel {
-    margin-top: 10px;
+    margin-top: 15px;
+    font-weight: 600;
+    color: #475569;
     font-size: 0.9em;
-    color: #555;
+}
+
+/* Tooltip sederhana saat hover (Optional candy) */
+.valueTooltip {
     position: absolute;
-    bottom: -25px;
+    top: -30px; /* Muncul di atas batang */
+    background-color: #1e293b;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 0.8em;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+}
+
+.barGroup:hover .valueTooltip {
+    opacity: 1;
+    /* Note: Agar tooltip dinamis mengikuti tinggi bar butuh JS kompleks, 
+       ini hanya statis di atas container barGroup. 
+       Untuk simpelnya bisa ditaruh di atas batang dengan position relative pada bar */
+}
+
+/* Responsiveness */
+@media (max-width: 768px) {
+    .navbar { padding: 15px; }
+    .searchBar { display: none; }
+    
+    .sidebar.open {
+        position: absolute;
+        height: 100%;
+        z-index: 50;
+        box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+    }
+    
+    .mainContent { padding: 20px; }
+    
+    .timeDisplay {
+        flex-direction: column;
+        gap: 0;
+    }
+    .bigNumber { font-size: 2.5em; }
+    
+    .barChart { height: 200px; }
+    .dayLabel { font-size: 0.8em; }
 }

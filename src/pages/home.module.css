@@ -1,91 +1,144 @@
 /* src/pages/home.module.css */
+
+/* 1. Pindahkan Gradient ke sini agar memenuhi layar */
 .homePage {
     display: flex;
     justify-content: center;
     align-items: center;
     min-height: 100vh;
-    padding: 50px;
+    width: 100%;
+    /* Gradient dipindah ke sini */
+    background: linear-gradient(110deg, #e6f2ff 0%, #85c2ff 50%, #3b82f6 100%);
+    /* Hapus padding besar jika ingin benar-benar full screen */
+    padding: 0 20px; 
 }
 
+/* 2. Card Container sekarang hanya jadi pembungkus transparan (Layout Wrapper) */
 .cardContainer {
     display: flex;
-    width: 80%;
-    max-width: 1100px;
-    min-height: 550px;
-    background: linear-gradient(to bottom right, #f0f8ff, #c9e6ff);
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+    flex-direction: row;
+    width: 100%;
+    max-width: 1200px; /* Membatasi agar konten tidak terlalu melebar di layar besar */
+    /* Hapus background, border-radius, dan shadow agar 'container' hilang */
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
 }
 
+/* --- Bagian Kiri (Sama seperti sebelumnya) --- */
 .leftSection {
     flex: 1;
-    padding: 60px;
+    padding: 20px; /* Padding disesuaikan */
     display: flex;
     flex-direction: column;
     justify-content: center;
+    /* Pastikan teks rata kiri */
+    align-items: flex-start; 
 }
 
 .mainTitle {
-    font-size: 2.5em;
-    color: var(--color-primary-dark);
-    margin-bottom: 15px;
+    font-size: 3em; /* Sedikit diperbesar agar gagah */
+    font-weight: 800;
+    color: #1e293b;
+    margin-bottom: 20px;
     line-height: 1.2;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .subText {
     font-size: 1.2em;
-    color: #555;
+    color: #334155; /* Dibuat sedikit lebih gelap agar terbaca di gradient terang */
     margin-bottom: 40px;
+    max-width: 90%;
+}
+
+.authLinks {
+    display: flex;
+    gap: 15px;
 }
 
 .authLinks a {
-    padding: 12px 30px;
-    border-radius: 10px;
+    padding: 12px 40px; /* Tombol sedikit lebih lebar */
+    border-radius: 8px;
     text-decoration: none;
-    font-weight: bold;
-    margin-right: 15px;
-    transition: all 0.3s;
-}
-
-.loginLink {
-    background-color: var(--color-secondary);
-    color: var(--color-white);
-}
-.loginLink:hover {
-    background-color: #3a75b8;
-}
-
-.signupLink {
-    border: 2px solid var(--color-secondary);
-    color: var(--color-secondary);
-}
-.signupLink:hover {
-    background-color: var(--color-secondary);
-    color: var(--color-white);
-}
-
-.rightSection {
-    flex: 1;
-    background: linear-gradient(to bottom, var(--color-secondary), var(--color-primary-dark));
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.logoBox {
-    color: var(--color-white);
+    font-weight: 600;
+    font-size: 1rem;
+    transition: all 0.3s ease;
     text-align: center;
 }
 
-.logoTitle {
-    font-size: 1.2em;
-    font-weight: 300;
-    margin-bottom: -10px;
+/* Tombol Login */
+.loginLink {
+    background-color: #0f172a;
+    color: #ffffff;
+    border: 2px solid #0f172a;
 }
 
-.logoText {
-    font-size: 4em;
-    font-style: italic;
-    font-weight: 900;
+.loginLink:hover {
+    background-color: #334155;
+    border-color: #334155;
+    transform: translateY(-2px);
+}
+
+/* Tombol Sign Up */
+.signupLink {
+    /* Karena background sekarang biru muda/putih, outline dibuat gelap */
+    background-color: transparent;
+    border: 2px solid #1e293b; 
+    color: #1e293b;
+}
+
+.signupLink:hover {
+    background-color: #1e293b;
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+/* --- Bagian Kanan --- */
+.rightSection {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.heroImage {
+    max-width: 100%; /* Agar gambar responsif */
+    max-height: 500px; /* Membatasi tinggi gambar agar tidak terlalu besar */
+    height: auto;
+    object-fit: contain;
+    mix-blend-mode: multiply; /* Tetap pakai ini untuk menghilangkan kotak putih di gambar dummy */
+}
+
+/* Responsiveness: Untuk Layar HP/Tablet */
+@media (max-width: 768px) {
+    .homePage {
+        padding: 40px 20px;
+        align-items: flex-start; /* Agar di HP mulai dari atas */
+    }
+
+    .cardContainer {
+        flex-direction: column-reverse; /* Gambar di atas, Teks di bawah (opsional, atau hapus baris ini) */
+        align-items: center;
+        text-align: center;
+    }
+    
+    .leftSection {
+        padding: 20px 0;
+        align-items: center; /* Teks jadi tengah di HP */
+    }
+    
+    .rightSection {
+        width: 100%;
+        margin-bottom: 20px;
+    }
+
+    .mainTitle {
+        font-size: 2.2em;
+    }
+    
+    .heroImage {
+        max-width: 80%;
+    }
 }

@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import styles from './login.module.css';
 import { useAuth } from '../context/AuthContext'; 
+import studiaLogo from '../assets/logo.png';
 
 // --- Komponen Form Login ---
 const LoginForm = ({ setIsLogin }) => {
@@ -15,24 +16,51 @@ const LoginForm = ({ setIsLogin }) => {
     };
 
     return (
-        <form className={styles.formContainer} onSubmit={handleSubmit}>
-            <input 
-                type="email" 
-                placeholder="namaemail@gmail.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-            />
-            <input 
-                type="password" 
-                placeholder="minimal 8 karakter"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-            />
-            <p className={styles.forgotPassword}>Lupa kata sandi?</p>
+        <form className={styles.formContent} onSubmit={handleSubmit}>
+            <div className={styles.inputGroup}>
+                <label>Email</label>
+                <input 
+                    type="email" 
+                    placeholder="namaemail@gmail.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    className={styles.inputField}
+                />
+            </div>
             
-            <button type="submit" className="primary-button">Login</button>
+            <div className={styles.inputGroup}>
+                <label>Password</label>
+                <div className={styles.passwordWrapper}>
+                    <input 
+                        type="password" 
+                        placeholder="minimal 6 karakter"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                        className={styles.inputField}
+                    />
+                    <span className={styles.showPassword}>Tampilkan</span>
+                </div>
+            </div>
+
+            <div className={styles.optionsRow}>
+                <label className={styles.checkboxLabel}>
+                    <input type="checkbox" /> Ingat saya
+                </label>
+                <p className={styles.forgotPassword}>Lupa kata sandi?</p>
+            </div>
+            
+            {/* Tombol Login tidak perlu ditampilkan karena sudah ada di Tab atas, 
+                tapi kita butuh tombol submit tersembunyi atau tombol aksi utama jika mau. 
+                Sesuai desain, sepertinya tombol "Log In" biru di atas berfungsi sebagai tab, 
+                jadi kita butuh tombol "Masuk" di bawah atau trigger lain. 
+                
+                NAMUN, di desain, tidak ada tombol "Submit" besar di bawah form.
+                Biasanya tombol Tab di atas hanya untuk ganti mode.
+                Saya akan tambahkan tombol Submit di bawah agar form bisa dikirim.
+            */}
+            <button type="submit" className={styles.submitButton}>Masuk Sekarang</button>
         </form>
     );
 };
@@ -43,79 +71,90 @@ const SignupForm = ({ setIsLogin }) => {
     const [lastName, setLastName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [confirmPassword, setConfirmPassword] = useState('');
     const { signup } = useAuth(); 
 
     const handleSignup = (e) => {
         e.preventDefault();
-        if (password !== confirmPassword) {
-            alert("Password dan Konfirmasi Password tidak cocok!");
-            return;
-        }
-        
         signup({ firstName, lastName, email, password });
     };
 
     return (
-        <form className={styles.formContainer} onSubmit={handleSignup}>
-            <div className={styles.nameFields}>
+        <form className={styles.formContent} onSubmit={handleSignup}>
+            <div className={styles.nameRow}>
+                <div className={styles.inputGroup}>
+                    <label>Nama Depan</label>
+                    <input 
+                        type="text" 
+                        placeholder="Nama"
+                        value={firstName}
+                        onChange={(e) => setFirstName(e.target.value)}
+                        required
+                        className={styles.inputField}
+                    />
+                </div>
+                <div className={styles.inputGroup}>
+                    <label>Nama Belakang</label>
+                    <input 
+                        type="text" 
+                        placeholder="Belakang"
+                        value={lastName}
+                        onChange={(e) => setLastName(e.target.value)}
+                        required
+                        className={styles.inputField}
+                    />
+                </div>
+            </div>
+            
+            <div className={styles.inputGroup}>
+                <label>Email</label>
                 <input 
-                    type="text" 
-                    placeholder="Nama depan"
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
+                    type="email" 
+                    placeholder="namaemail@gmail.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     required
-                />
-                <input 
-                    type="text" 
-                    placeholder="Nama belakang"
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                    required
+                    className={styles.inputField}
                 />
             </div>
             
-            <input 
-                type="email" 
-                placeholder="namaemail@gmail.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-            />
+            <div className={styles.inputGroup}>
+                <label>Password</label>
+                <input 
+                    type="password" 
+                    placeholder="Buat password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    className={styles.inputField}
+                />
+            </div>
             
-            <input 
-                type="password" 
-                placeholder="minimal 8 karakter"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-            />
-            <input 
-                type="password" 
-                placeholder="ketik ulang password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-            />
-            
-            <button type="submit" className="primary-button">Sign Up</button>
+            <button type="submit" className={styles.submitButton}>Daftar Sekarang</button>
         </form>
     );
 };
 
-// --- Komponen Utama Login/Sign Up Page ---
+// --- Komponen Utama ---
 const Login = () => {
-    // Tentukan apakah form yang ditampilkan adalah Login (true) atau Sign Up (false)
     const [isLogin, setIsLogin] = useState(true); 
 
     return (
         <div className={styles.pageContainer}>
-            <div className={styles.loginCard}>
+            <div className={styles.mainCard}>
                 
-                {/* Panel Kiri (Informasi Studia) */}
-                <div className={styles.leftPanel}>
-                    <h1 className={styles.studiaLogo}>Studi<span style={{fontWeight: 'lighter'}}>a</span></h1>
-                    <p className={styles.tagline}>Belajar lebih cerdas, lebih cepat</p>
+                {/* Bagian Kiri: Branding & Info */}
+                <div className={styles.leftSection}>
+                    <div className={styles.brandBox}>
+                        {/* --- PERUBAHAN DISINI: Ganti Teks dengan Gambar --- */}
+                        <img src={studiaLogo} alt="Studia Logo" className={styles.logoImage} />
+                    </div>
+                    
+                    <h2 className={styles.headline}>Belajar lebih cerdas, lebih cepat</h2>
+                    <p className={styles.description}>
+                        Kelola jadwal, catatan, dan latihanmu dengan mudah.
+                        Mulai dari hari ini — tetap fokus, teratur, dan termotivasi.
+                    </p>
+
                     <ul className={styles.featureList}>
                         <li>Jadwal & pengingat otomatis</li>
                         <li>Ringkasan materi & latihan interaktif</li>
@@ -123,36 +162,47 @@ const Login = () => {
                     </ul>
                 </div>
 
-                {/* Panel Kanan (Form Login/Sign Up) */}
-                <div className={styles.rightPanel}>
-                    
-                    {/* Tab Login/Sign Up */}
-                    <div className={styles.tabButtons}>
-                        <button 
-                            className={isLogin ? styles.activeTab : styles.inactiveTab} 
-                            onClick={() => setIsLogin(true)}>
-                            Login
-                        </button>
-                        <button 
-                            className={!isLogin ? styles.activeTab : styles.inactiveTab} 
-                            onClick={() => setIsLogin(false)}>
-                            Sign Up
-                        </button>
-                    </div>
+                {/* Bagian Kanan: Form Card (Kotak Putih/Abu) (TIDAK ADA PERUBAHAN) */}
+                <div className={styles.rightSection}>
+                    <div className={styles.formCard}>
+                        {/* Tab Navigasi (Login / Sign Up) */}
+                        <div className={styles.tabContainer}>
+                            <button 
+                                className={isLogin ? styles.activeTab : styles.inactiveTab} 
+                                onClick={() => setIsLogin(true)}>
+                                Log In
+                            </button>
+                            <button 
+                                className={!isLogin ? styles.activeTab : styles.inactiveTab} 
+                                onClick={() => setIsLogin(false)}>
+                                Sign Up
+                            </button>
+                        </div>
 
-                    <h3 className={styles.formTitle}>{isLogin ? 'Masuk ke Akun anda' : 'Buat Akun Baru'}</h3>
-                    
-                    {/* Form yang ditampilkan berdasarkan state isLogin */}
-                    {isLogin ? <LoginForm setIsLogin={setIsLogin} /> : <SignupForm setIsLogin={setIsLogin} />}
+                        <h3 className={styles.formTitle}>
+                            {isLogin ? 'Masuk ke Akun anda' : 'Buat Akun Baru'}
+                        </h3>
 
-                    {/* Login Sosial */}
-                    <div className={styles.socialLogins}>
-                        <p className={styles.divider}>Atau</p>
-                        <button className={styles.socialButton}>Continue with Google</button>
-                        <button className={styles.socialButton}>Continue with Facebook</button>
-                        <button className={styles.socialButton}>Continue with Email</button>
+                        {isLogin ? <LoginForm setIsLogin={setIsLogin} /> : <SignupForm setIsLogin={setIsLogin} />}
+
+                        {/* Social Buttons */}
+                        <div className={styles.socialContainer}>
+                            <button className={styles.socialBtn}>
+                                <span className={styles.googleIcon}>G</span> Continue with Google
+                            </button>
+                            <button className={styles.socialBtn}>
+                                <span className={styles.fbIcon}>f</span> Continue with Facebook
+                            </button>
+                            <button className={styles.socialBtn}>
+                                <span className={styles.emailIcon}>@</span> Continue with Email
+                            </button>
+                            <p className={styles.termsText}>
+                                Dengan membuat akun, Anda menerima Syarat & Ketentuan STUDIA.
+                            </p>
+                        </div>
                     </div>
                 </div>
+
             </div>
         </div>
     );

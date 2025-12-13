@@ -1,144 +1,354 @@
 /* src/pages/login.module.css */
 
+/* Container Halaman FULL SCREEN dengan Gradient */
 .pageContainer {
     display: flex;
     justify-content: center;
     align-items: center;
     min-height: 100vh;
-    padding: 20px;
-    /* Background sudah diatur di global.css */
+    width: 100%;
+    /* Gradient dipindahkan ke sini agar memenuhi layar */
+    background: linear-gradient(110deg, #e6f2ff 0%, #85c2ff 50%, #3b82f6 100%);
+    padding: 20px 40px; /* Padding agar konten tidak terlalu mepet layar */
 }
 
-.loginCard {
+/* Main Card sekarang hanya wrapper transparan */
+.mainCard {
     display: flex;
-    width: 90%;
-    max-width: 1100px;
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
-    background-color: var(--color-white); /* Background card putih */
-    min-height: 600px;
+    flex-direction: row;
+    width: 100%;
+    max-width: 1200px;
+    min-height: 650px;
+    /* Hapus style 'kartu' (background, shadow, radius) */
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
 }
 
-/* --- PANEL KIRI (STUDIA INFO) --- */
-.leftPanel {
-    background: linear-gradient(to bottom, #4a90e2, #2c5f96); /* Gradien biru gelap */
-    color: var(--color-white);
-    padding: 60px 40px;
-    width: 40%;
+/* --- BAGIAN KIRI (TEKS & LOGO) --- */
+.leftSection {
+    flex: 1;
+    padding: 40px;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    text-align: left;
+    color: #0f172a; /* Warna teks gelap (Navy/Hitam) */
 }
 
-.studiaLogo {
-    font-size: 4em;
-    margin-bottom: 5px;
+.brandBox {
+    margin-bottom: 40px;
 }
 
-.tagline {
-    font-size: 1.5em;
-    font-weight: 300;
+/* Style untuk LOGO GAMBAR baru */
+.logoImage {
+    max-width: 250px; /* Sesuaikan ukuran logo di sini */
+    height: auto;
+    display: block;
+}
+
+/* Style teks logo lama (HAPUS SAJA jika sudah tidak dipakai)
+.logoTop { ... }
+.logoMain { ... }
+*/
+
+.headline {
+    font-size: 2.5em; /* Sedikit diperbesar agar mirip desain */
+    font-weight: 700;
+    margin-bottom: 20px;
+    line-height: 1.2;
+    font-family: serif;
+    color: #0f172a;
+}
+
+.description {
+    font-size: 1.1em;
+    line-height: 1.5;
     margin-bottom: 30px;
+    color: #334155;
+    max-width: 90%;
 }
 
 .featureList {
-    list-style-type: disc;
+    list-style: none;
+    padding: 0;
+}
+
+.featureList li {
+    margin-bottom: 12px;
+    position: relative;
     padding-left: 25px;
-    font-size: 1.1em;
-    opacity: 0.9;
+    font-weight: 500;
+    color: #334155;
+    font-size: 1.05em;
 }
 
-/* --- PANEL KANAN (FORM) --- */
-.rightPanel {
-    padding: 40px;
-    width: 60%;
-    background: linear-gradient(to bottom, #e0f2ff, #c9e6ff); /* Gradien biru muda di panel kanan */
-}
-
-.tabButtons {
-    display: flex;
-    justify-content: flex-end; /* Tab ke kanan atas */
-    margin-bottom: 30px;
-}
-
-.tabButtons button {
-    padding: 10px 25px;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
+.featureList li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: #1e3a8a; /* Warna bullet point biru tua */
     font-weight: bold;
-    transition: background-color 0.3s;
+    font-size: 1.5em;
+    line-height: 0.8;
+}
+
+/* --- BAGIAN KANAN (FORM BOX) --- */
+.rightSection {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+}
+
+/* Kotak Putih/Abu yang mengapung (Glassmorphism) */
+.formCard {
+    background-color: rgba(255, 255, 255, 0.7); /* Sedikit lebih solid agar tulisan jelas */
+    backdrop-filter: blur(15px); /* Blur lebih kuat */
+    border-radius: 25px;
+    padding: 35px;
+    width: 100%;
+    max-width: 480px; /* Sedikit lebih lebar */
+    box-shadow: 0 15px 35px rgba(0,0,0,0.1); /* Shadow lebih lembut tapi terlihat */
+    border: 1px solid rgba(255,255,255,0.6);
+}
+
+/* Tab Switcher */
+.tabContainer {
+    display: flex;
+    background-color: rgba(224, 231, 255, 0.7); /* Track tab agak transparan */
+    border-radius: 12px;
+    padding: 5px;
+    margin-bottom: 25px;
 }
 
 .activeTab {
-    background-color: var(--color-secondary);
-    color: var(--color-white);
+    flex: 1;
+    background-color: #2563eb; /* Biru yang lebih cerah sesuai desain */
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(37, 99, 235, 0.2);
 }
 
 .inactiveTab {
+    flex: 1;
     background-color: transparent;
-    color: var(--color-secondary);
-    border: 1px solid var(--color-secondary);
-    margin-left: 10px;
+    color: #475569;
+    border: none;
+    padding: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+.inactiveTab:hover {
+    color: #2563eb;
 }
 
 .formTitle {
-    color: var(--color-primary-dark);
-    margin-top: 0;
+    margin-bottom: 25px;
+    font-size: 1.2em;
+    font-weight: 700;
+    color: #1e293b;
+    text-align: left;
+}
+
+/* Input Styles */
+.inputGroup {
     margin-bottom: 20px;
-    font-size: 1.8em;
+    text-align: left;
 }
 
-.nameFields {
+.inputGroup label {
+    display: block;
+    font-size: 0.9em;
+    color: #475569;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.inputField {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.1); /* Border sangat tipis */
+    background-color: rgba(255, 255, 255, 0.5); /* Input semi-transparan agar menyatu dengan glass card */
+    font-size: 1em;
+    color: #1e293b;
+    outline: none;
+    transition: all 0.2s;
+}
+
+.inputField::placeholder {
+    color: #94a3b8;
+}
+
+.inputField:focus {
+    background-color: #ffffff;
+    border: 1px solid #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* Password Wrapper untuk teks 'Tampilkan' */
+.passwordWrapper {
+    position: relative;
+}
+
+.showPassword {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.9em;
+    color: #2563eb; /* Biru cerah */
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Baris Opsi (Ingat saya & Lupa password) */
+.optionsRow {
     display: flex;
-    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9em;
+    margin-bottom: 25px;
+    color: #64748b;
 }
 
-.nameFields input {
-    width: 50%;
+.checkboxLabel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-weight: 500;
 }
-
-.formContainer input {
-    margin: 8px 0;
+/* Custom style untuk checkbox agar lebih rapi (opsional) */
+.checkboxLabel input[type="checkbox"] {
+    accent-color: #2563eb;
+    width: 16px;
+    height: 16px;
 }
 
 .forgotPassword {
-    text-align: right;
-    font-size: 0.9em;
-    color: var(--color-secondary);
+    color: #64748b;
     cursor: pointer;
-    margin-top: 5px;
-    margin-bottom: 20px;
-}
-
-/* --- SOSIAL LOGIN --- */
-.socialLogins {
-    margin-top: 30px;
-    text-align: center;
-}
-
-.divider {
-    font-size: 0.9em;
-    color: #888;
-    margin: 15px 0;
-}
-
-.socialButton {
-    width: 100%;
-    padding: 12px;
-    margin: 8px 0;
-    background-color: var(--color-white);
-    color: var(--color-primary-dark);
-    border: 1px solid var(--color-gray-border);
-    border-radius: 8px;
-    cursor: pointer;
+    margin: 0;
     font-weight: 500;
+    transition: color 0.2s;
+}
+.forgotPassword:hover {
+    color: #2563eb;
+}
+
+/* Tombol Submit Utama */
+.submitButton {
+    width: 100%;
+    padding: 15px;
+    background-color: #1e3a8a; /* Biru Tua Gelap sesuai desain tombol Masuk */
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 1.05em;
+    cursor: pointer;
+    margin-bottom: 25px;
+    transition: background 0.2s;
+}
+
+.submitButton:hover {
+    background-color: #172554;
+    box-shadow: 0 5px 15px rgba(30, 58, 138, 0.3);
+}
+
+/* Social Login */
+.socialContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    /* Garis pemisah dihilangkan agar lebih bersih seperti desain */
+    /* border-top: 1px solid rgba(0,0,0,0.1); */
+    /* padding-top: 20px; */
+}
+
+.socialBtn {
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    gap: 12px;
+    padding: 12px;
+    background-color: rgba(255,255,255,0.8);
+    border: 1px solid rgba(203, 213, 225, 0.8);
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    color: #1e293b;
+    font-size: 0.95em;
+    transition: all 0.2s;
 }
 
-/* Anda mungkin ingin menambahkan ikon menggunakan ::before atau tag <img> */
+.socialBtn:hover {
+    background-color: #ffffff;
+    border-color: #94a3b8;
+    transform: translateY(-1px);
+}
+
+/* Style Ikon Sementara */
+.googleIcon { color: #DB4437; font-weight: 900; font-size: 1.2em; }
+.fbIcon { color: #4267B2; font-weight: 900; font-size: 1.2em; }
+.emailIcon { color: #64748b; font-weight: 900; font-size: 1.2em; }
+
+.termsText {
+    font-size: 0.75em;
+    color: #94a3b8;
+    text-align: center;
+    margin-top: 15px;
+    line-height: 1.4;
+}
+
+/* SignUp Specific */
+.nameRow {
+    display: flex;
+    gap: 15px;
+}
+
+/* Responsiveness */
+@media (max-width: 900px) {
+    .pageContainer {
+        padding: 20px;
+        align-items: flex-start;
+    }
+
+    .mainCard {
+        flex-direction: column;
+        height: auto;
+        align-items: center;
+    }
+
+    .leftSection {
+        padding: 40px 20px;
+        text-align: center;
+        align-items: center;
+    }
+    
+    .brandBox {
+        margin-bottom: 30px;
+    }
+
+    .featureList {
+        text-align: left;
+        display: inline-block;
+    }
+
+    .rightSection {
+        width: 100%;
+        padding: 20px;
+    }
+    
+    .formCard {
+        padding: 25px;
+    }
+}

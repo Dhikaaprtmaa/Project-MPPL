@@ -14,6 +14,7 @@ import Statistik from './pages/Statistik';
 import TipsBelajar from './pages/TipsBelajar';
 import Profile from './pages/Profile';
 import Pandoromo from './pages/Pandoromo'; 
+import SearchPage from './pages/Search'; // <-- TAMBAHAN: Import SearchPage
 
 
 // --- Komponen Pembungkus untuk Rute yang Dilindungi (Protected Route) ---
@@ -66,6 +67,11 @@ const AppRoutes = () => {
         <Route
             path="/profile"
             element={<ProtectedRoute><Profile /></ProtectedRoute>}
+        />
+        {/* --- TAMBAHAN: Rute Search --- */}
+        <Route
+            path="/search"
+            element={<ProtectedRoute><SearchPage /></ProtectedRoute>}
         />
         <Route
             path="/pandoromo/:courseId" 
