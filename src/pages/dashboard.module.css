@@ -258,6 +258,55 @@
     opacity: 0.9;
 }
 
+/* --- Pagination (Dashboard sessions) --- */
+.paginationWrap {
+    width: 100%;
+    max-width: 800px; /* ikut center bareng courseList/hero */
+    margin: 18px auto 0 auto;
+    display: flex;
+    justify-content: center;
+}
+
+.pagination {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.paginationBtn {
+    background: rgba(148, 163, 184, 0.95);
+    color: #0f172a;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-size: 0.9em;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.paginationBtn:hover {
+    background: rgba(148, 163, 184, 1);
+    transform: translateY(-1px);
+}
+
+.paginationBtn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.paginationLabel {
+    font-weight: 800;
+    font-size: 0.9em;
+    color: #0f172a;
+    background: rgba(255,255,255,0.35);
+    border: 1px solid rgba(255,255,255,0.55);
+    padding: 6px 12px;
+    border-radius: 10px;
+}
+
 .playButton {
     background-color: white;
     width: 45px;

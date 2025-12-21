@@ -77,6 +77,10 @@ const AppRoutes = () => {
             path="/pandoromo/:courseId" 
             element={<ProtectedRoute><Pandoromo /></ProtectedRoute>}
         />
+        <Route
+            path="/pandoromo" 
+            element={<ProtectedRoute><Pandoromo /></ProtectedRoute>}
+        />
         
         {/* Rute fallback untuk 404 - Arahkan ke dashboard jika sudah login, atau ke home jika belum */}
         <Route path="*" element={<Navigate to="/" />} />

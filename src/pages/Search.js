@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from './search.module.css';
 import studiaLogo from '../assets/logo.png'; 
+import NavbarAvatar from '../components/NavbarAvatar';
 
 const SearchPage = () => {
     const navigate = useNavigate();
@@ -10,23 +11,36 @@ const SearchPage = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [activeFilter, setActiveFilter] = useState('Semua');
 
-    // --- DATA DUMMY GABUNGAN ---
-    // Di aplikasi nyata, ini diambil dari database
-    const allData = [
-        { type: 'Mata Kuliah', title: 'Manajemen Basis Data', desc: '2h 20m', id: 'mbd' },
-        { type: 'Mata Kuliah', title: 'Interaksi Manusia & Komputer', desc: '5h 40m', id: 'imk' },
-        { type: 'Tips', title: 'Teknik Pomodoro', desc: 'Fokus belajar 25 menit...', id: 'tip1' },
-        { type: 'Tips', title: 'Active Recall', desc: 'Uji ingatanmu secara aktif...', id: 'tip2' },
-        { type: 'Jadwal', title: 'Senin: MPPL', desc: '07.00 - 09.30', id: 'sch1' },
-        { type: 'Jadwal', title: 'Rabu: Basis Data', desc: '09.30 - 12.00', id: 'sch2' },
-    ];
+    const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:4000';
+    const [results, setResults] = useState([]);
+    const [loading, setLoading] = useState(false);
 
-    // Logika Filter Sederhana
-    const filteredData = allData.filter(item => {
-        const matchesSearch = item.title.toLowerCase().includes(searchTerm.toLowerCase());
-        const matchesFilter = activeFilter === 'Semua' || item.type === activeFilter;
-        return matchesSearch && matchesFilter;
-    });
+    const runSearch = async (q, type) => {
+        const token = localStorage.getItem('userToken');
+        if (!token) {
+            navigate('/login');
+            return;
+        }
+
+        setLoading(true);
+        try {
+            const params = new URLSearchParams();
+            if (q) params.set('q', q);
+            if (type) params.set('type', type);
+
+            const res = await fetch(`${API_BASE_URL}/search?${params.toString()}`, {
+                headers: { Authorization: `Bearer ${token}` },
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data?.message || 'Gagal search');
+            setResults(data.results || []);
+        } catch (e) {
+            console.error(e);
+            setResults([]);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
     const handleNavigation = (path) => navigate(path);
@@ -45,7 +59,11 @@ const SearchPage = () => {
                 <div className={styles.rightNav}>
                     {/* Search bar kecil di navbar dihilangkan/disembunyikan di page ini agar fokus ke yang besar */}
                     <div className={styles.profileIcon} onClick={() => handleNavigation('/profile')}>
-                        <div className={styles.avatarPlaceholder}>👤</div>
+                        <NavbarAvatar
+                            className={styles.avatarPlaceholder}
+                            apiBaseUrl={API_BASE_URL}
+                            title="Lihat Profil"
+                        />
                     </div>
                 </div>
             </nav>
@@ -73,7 +91,13 @@ const SearchPage = () => {
                                 type="text" 
                                 placeholder="Cari mata kuliah, tips, atau jadwal..." 
                                 value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
+                                onChange={(e) => {
+                                    const v = e.target.value;
+                                    setSearchTerm(v);
+                                    // Search as you type (debounce ringan via timeout kecil)
+                                    window.clearTimeout(window.__studiaSearchT);
+                                    window.__studiaSearchT = window.setTimeout(() => runSearch(v, activeFilter), 250);
+                                }}
                                 autoFocus
                             />
                         </div>
@@ -84,7 +108,10 @@ const SearchPage = () => {
                                 <button 
                                     key={filter}
                                     className={`${styles.chip} ${activeFilter === filter ? styles.activeChip : ''}`}
-                                    onClick={() => setActiveFilter(filter)}
+                                    onClick={() => {
+                                        setActiveFilter(filter);
+                                        runSearch(searchTerm, filter);
+                                    }}
                                 >
                                     {filter}
                                 </button>
@@ -93,8 +120,13 @@ const SearchPage = () => {
 
                         {/* 3. HASIL PENCARIAN */}
                         <div className={styles.resultsGrid}>
-                            {filteredData.length > 0 ? (
-                                filteredData.map((item, index) => (
+                            {loading ? (
+                                <div className={styles.emptyState}>
+                                    <h3>Mencari...</h3>
+                                    <p>Mohon tunggu sebentar.</p>
+                                </div>
+                            ) : results.length > 0 ? (
+                                results.map((item, index) => (
                                     <div key={index} className={`${styles.resultCard} ${styles[item.type.replace(/\s/g, '')]}`}>
                                         <div className={styles.cardHeader}>
                                             <span className={styles.typeLabel}>{item.type}</span>
@@ -109,7 +141,7 @@ const SearchPage = () => {
                                 <div className={styles.emptyState}>
                                     <div className={styles.sadIcon}>😕</div>
                                     <h3>Ups, tidak ditemukan.</h3>
-                                    <p>Coba kata kunci lain seperti "Basis Data" atau "Tips".</p>
+                                    <p>Untuk saat ini search baru mendukung Jadwal. Coba kata kunci seperti "Senin" atau nama mata kuliah.</p>
                                 </div>
                             )}
                         </div>

@@ -255,3 +255,132 @@
         margin-bottom: 30px;
     }
 }
+
+/* Card dijadikan clickable tanpa mengubah style card */
+.tipCardBtn {
+    padding: 0;
+    border: none;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+}
+
+.tipCardBtn:focus-visible .tipCard {
+    outline: 3px solid rgba(59, 130, 246, 0.5);
+    outline-offset: 3px;
+}
+
+/* --- Popup / Modal custom (bukan window modal) --- */
+.modalOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 999;
+}
+
+.modalCard {
+    width: 100%;
+    max-width: 720px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 18px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    padding: 18px 18px 16px 18px;
+    color: #0f172a;
+    backdrop-filter: blur(10px);
+    animation: modalIn 160ms ease-out;
+}
+
+@keyframes modalIn {
+    from {
+        transform: translateY(6px) scale(0.98);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+}
+
+.modalHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.modalTitleRow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.modalIcon {
+    font-size: 1.8em;
+    background-color: #eff6ff;
+    width: 46px;
+    height: 46px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.modalTitle {
+    margin: 0;
+    font-size: 1.4em;
+    font-weight: 800;
+    color: #1e3a8a;
+}
+
+.modalClose {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    background: rgba(255, 255, 255, 0.9);
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.modalClose:hover {
+    background: rgba(255, 255, 255, 1);
+}
+
+.modalLongDesc {
+    margin: 0 0 14px 0;
+    color: #334155;
+    line-height: 1.7;
+}
+
+.modalSection {
+    margin-top: 12px;
+}
+
+.modalSectionTitle {
+    margin: 0 0 8px 0;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.modalList {
+    margin: 0;
+    padding-left: 20px;
+    color: #334155;
+    line-height: 1.7;
+}
+
+.modalExample {
+    background: rgba(59, 130, 246, 0.10);
+    border: 1px solid rgba(59, 130, 246, 0.22);
+    color: #0f172a;
+    padding: 10px 12px;
+    border-radius: 12px;
+    line-height: 1.6;
+}

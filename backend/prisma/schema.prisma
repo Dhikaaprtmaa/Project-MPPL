@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  email     String    @unique
+  password  String
+  name      String
+  avatarUrl String?
+  createdAt DateTime  @default(now())
+
+  schedules Schedule[]
+  sessions  StudySession[]
+  pomodoroSessions PomodoroSession[]
+}
+
+model Schedule {
+  id        Int      @id @default(autoincrement())
+  subject   String
+  day       String
+  startTime String
+  endTime   String
+  createdAt DateTime @default(now())
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([day])
+}
+
+model StudySession {
+  id        Int      @id @default(autoincrement())
+  minutes   Int
+  startedAt DateTime @default(now())
+  createdAt DateTime @default(now())
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, startedAt])
+}
+
+model PomodoroSession {
+  id           Int      @id @default(autoincrement())
+  title        String
+  courseId     String?  // slug from route: e.g. manajemen-basis-data
+
+  focusMinutes Int      @default(25)
+  breakMinutes Int      @default(5)
+
+  // Total focus minutes that count towards "Spent Today"
+  focusSpentMinutes Int @default(0)
+
+  // Session lifecycle
+  status    String   @default("ACTIVE") // ACTIVE | ARCHIVED
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  tasks PomodoroTask[]
+
+  @@index([userId, createdAt])
+}
+
+model PomodoroTask {
+  id        Int      @id @default(autoincrement())
+  title     String
+  isDone    Boolean  @default(false)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessionId Int
+  session   PomodoroSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, order])
+}

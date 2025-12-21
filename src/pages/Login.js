@@ -8,11 +8,20 @@ import studiaLogo from '../assets/logo.png';
 const LoginForm = ({ setIsLogin }) => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [notice, setNotice] = useState('');
+    const [error, setError] = useState('');
     const { login } = useAuth(); 
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        login(email, password); 
+        setNotice('');
+        setError('');
+        const result = await login(email, password);
+        if (result?.ok) {
+            setNotice('Berhasil login. Mengalihkan...');
+            return;
+        }
+        setError(result?.message || 'Login gagal');
     };
 
     return (
@@ -61,6 +70,22 @@ const LoginForm = ({ setIsLogin }) => {
                 Saya akan tambahkan tombol Submit di bawah agar form bisa dikirim.
             */}
             <button type="submit" className={styles.submitButton}>Masuk Sekarang</button>
+
+            {(notice || error) && (
+                <div
+                    style={{
+                        marginTop: 12,
+                        padding: '10px 12px',
+                        borderRadius: 10,
+                        fontWeight: 600,
+                        background: error ? '#fee2e2' : '#dcfce7',
+                        color: error ? '#991b1b' : '#14532d',
+                        border: `1px solid ${error ? '#fecaca' : '#86efac'}`,
+                    }}
+                >
+                    {error || notice}
+                </div>
+            )}
         </form>
     );
 };
@@ -71,11 +96,21 @@ const SignupForm = ({ setIsLogin }) => {
     const [lastName, setLastName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [notice, setNotice] = useState('');
+    const [error, setError] = useState('');
     const { signup } = useAuth(); 
 
-    const handleSignup = (e) => {
+    const handleSignup = async (e) => {
         e.preventDefault();
-        signup({ firstName, lastName, email, password });
+        setNotice('');
+        setError('');
+        const result = await signup({ firstName, lastName, email, password });
+        if (result?.ok) {
+            setNotice('Pendaftaran berhasil. Silakan login.');
+            setIsLogin(true);
+            return;
+        }
+        setError(result?.message || 'Sign up gagal');
     };
 
     return (
@@ -130,6 +165,22 @@ const SignupForm = ({ setIsLogin }) => {
             </div>
             
             <button type="submit" className={styles.submitButton}>Daftar Sekarang</button>
+
+            {(notice || error) && (
+                <div
+                    style={{
+                        marginTop: 12,
+                        padding: '10px 12px',
+                        borderRadius: 10,
+                        fontWeight: 600,
+                        background: error ? '#fee2e2' : '#dcfce7',
+                        color: error ? '#991b1b' : '#14532d',
+                        border: `1px solid ${error ? '#fecaca' : '#86efac'}`,
+                    }}
+                >
+                    {error || notice}
+                </div>
+            )}
         </form>
     );
 };

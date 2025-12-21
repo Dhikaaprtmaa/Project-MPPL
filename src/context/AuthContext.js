@@ -16,21 +16,35 @@ export const AuthProvider = ({ children }) => {
     );
     const navigate = useNavigate(); // Hook ini harus berada di dalam komponen yang dibungkus <BrowserRouter>
 
-    // Fungsi untuk Login
-    const login = (email, password) => {
-        console.log(`Attempting login for: ${email}`);
-        
-        // --- LOGIC AUTENTIKASI API NYATA DI SINI ---
-        
-        // Simulasi sukses login
-        if (email === "test@studia.com" && password === "password123") {
-            localStorage.setItem('userToken', 'dummy_token_123');
+    // Samakan dengan halaman lain (Profile, dsb). Default backend jalan di 4000.
+    const API_BASE_URL = process.env.REACT_APP_API_URL || process.env.REACT_APP_API_BASE_URL || 'http://localhost:4000';
+
+    // Fungsi untuk Login (pakai backend)
+    // Return:
+    // - { ok: true }
+    // - { ok: false, message: string }
+    const login = async (email, password) => {
+        try {
+            const res = await fetch(`${API_BASE_URL}/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password }),
+            });
+
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                return { ok: false, message: data?.message || 'Login gagal' };
+            }
+
+            localStorage.setItem('userToken', data.token);
             setIsAuthenticated(true);
-            navigate('/dashboard'); 
-            return true;
-        } else {
-            alert("Email atau password salah. Coba: test@studia.com / password123");
-            return false;
+            navigate('/dashboard');
+            return { ok: true };
+        } catch (err) {
+            return {
+                ok: false,
+                message: 'Tidak bisa terhubung ke server backend. Pastikan backend sudah berjalan.',
+            };
         }
     };
 
@@ -41,13 +55,29 @@ export const AuthProvider = ({ children }) => {
         navigate('/login');
     };
     
-    // Fungsi untuk Sign Up (Simulasi)
-    const signup = (data) => {
-        console.log("Attempting to sign up:", data);
-        // Simulasi sukses signup
-        alert("Pendaftaran berhasil! Silakan Login.");
-        navigate('/login');
-        return true;
+    // Fungsi untuk Sign Up (pakai backend)
+    const signup = async (data) => {
+        try {
+            const name = `${data.firstName || ''} ${data.lastName || ''}`.trim();
+            const res = await fetch(`${API_BASE_URL}/auth/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: data.email, password: data.password, name }),
+            });
+
+            const payload = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                return { ok: false, message: payload?.message || 'Sign up gagal' };
+            }
+
+            navigate('/login');
+            return { ok: true };
+        } catch (err) {
+            return {
+                ok: false,
+                message: 'Tidak bisa terhubung ke server backend. Pastikan backend sudah berjalan.',
+            };
+        }
     };
 
 

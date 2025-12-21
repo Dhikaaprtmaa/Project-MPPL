@@ -1,7 +1,8 @@
 // src/pages/Statistik.js
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from './statistik.module.css';
+import NavbarAvatar from '../components/NavbarAvatar';
 // Import Logo
 import studiaLogo from '../assets/logo.png'; 
 
@@ -10,9 +11,45 @@ const Statistik = () => {
     // Default Sidebar TERBUKA (true) sesuai request UX
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
-    // Data dummy untuk grafik (Sumbu Y 0-60)
-    const weeklyData = [35, 45, 15, 55, 10, 30, 40]; 
+    const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:4000';
     const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    const [weeklyData, setWeeklyData] = useState([0, 0, 0, 0, 0, 0, 0]);
+    const [totalMinutes, setTotalMinutes] = useState(0);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+
+    const token = useMemo(() => localStorage.getItem('userToken'), []);
+
+    useEffect(() => {
+        const loadStats = async () => {
+            if (!token) {
+                setError('Anda belum login.');
+                setLoading(false);
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/stats/weekly`, {
+                    headers: { Authorization: `Bearer ${token}` },
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data?.message || 'Gagal memuat statistik');
+                setWeeklyData(data.minutesByDay || [0, 0, 0, 0, 0, 0, 0]);
+                setTotalMinutes(data.totalMinutes || 0);
+            } catch (e) {
+                console.error(e);
+                setError('Gagal memuat statistik. Pastikan backend sudah berjalan.');
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        loadStats();
+    }, [API_BASE_URL, token]);
+
+    const totalHours = Math.floor(totalMinutes / 60);
+    const totalMinsPart = totalMinutes % 60;
 
     const toggleSidebar = () => {
         setIsSidebarOpen(!isSidebarOpen);
@@ -61,7 +98,11 @@ const Statistik = () => {
                         onClick={() => handleNavigation('/profile')}
                         title="Lihat Profil"
                     >
-                        <div className={styles.avatarPlaceholder}>👤</div>
+                        <NavbarAvatar
+                            className={styles.avatarPlaceholder}
+                            apiBaseUrl={API_BASE_URL}
+                            title="Lihat Profil"
+                        />
                     </div>
                 </div>
             </nav>
@@ -114,11 +155,25 @@ const Statistik = () => {
                         <div className={`${styles.glassCard} ${styles.totalTimeCard}`}>
                             <h2 className={styles.cardTitle}>Total Belajar Minggu ini</h2>
                             <div className={styles.timeDisplay}>
-                                <span className={styles.bigNumber}>4</span>
-                                <span className={styles.unit}>jam</span>
-                                <span className={styles.bigNumber}>20</span>
-                                <span className={styles.unit}>menit</span>
+                                {loading ? (
+                                    <>
+                                        <span className={styles.bigNumber}>-</span>
+                                        <span className={styles.unit}>jam</span>
+                                        <span className={styles.bigNumber}>-</span>
+                                        <span className={styles.unit}>menit</span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <span className={styles.bigNumber}>{totalHours}</span>
+                                        <span className={styles.unit}>jam</span>
+                                        <span className={styles.bigNumber}>{totalMinsPart}</span>
+                                        <span className={styles.unit}>menit</span>
+                                    </>
+                                )}
                             </div>
+                            {!loading && error ? (
+                                <p style={{ marginTop: 10, color: '#b91c1c' }}>{error}</p>
+                            ) : null}
                         </div>
 
                         {/* Kartu Grafik */}
@@ -134,7 +189,7 @@ const Statistik = () => {
                                         {/* Batang Grafik */}
                                         <div 
                                             className={styles.bar} 
-                                            style={{ height: `${height * 1.5}%` }} // Skala tinggi disesuaikan
+                                            style={{ height: `${Math.min(height * 1.5, 100)}%` }} // Skala tinggi disesuaikan
                                         ></div>
                                         
                                         {/* Label Hari */}

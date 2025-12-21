@@ -122,6 +122,18 @@
     display: flex; justify-content: center; align-items: center; color: #10b981; font-weight: bold;
 }
 
+.iconBtn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    opacity: 0.85;
+}
+
+.iconBtn:hover {
+    opacity: 1;
+}
+
 .taskDone .checkCircle { border-color: #10b981; background-color: #d1fae5; }
 .taskDone .taskText { text-decoration: line-through; color: #94a3b8; }
 

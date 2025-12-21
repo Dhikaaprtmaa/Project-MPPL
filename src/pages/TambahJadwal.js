@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from './tambahJadwal.module.css';
+import NavbarAvatar from '../components/NavbarAvatar';
 // Import Logo
 import studiaLogo from '../assets/logo.png'; 
 
@@ -10,12 +11,55 @@ const TambahJadwal = () => {
     // Default Sidebar TERBUKA (true)
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
+    const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:4000';
+    const [subject, setSubject] = useState('');
+    const [day, setDay] = useState('Senin');
+    const [startTime, setStartTime] = useState('');
+    const [endTime, setEndTime] = useState('');
+    const [saving, setSaving] = useState(false);
+
     const toggleSidebar = () => {
         setIsSidebarOpen(!isSidebarOpen);
     };
 
     const handleNavigation = (path) => {
         navigate(path);
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        const token = localStorage.getItem('userToken');
+        if (!token) {
+            alert('Anda belum login.');
+            navigate('/login');
+            return;
+        }
+
+        if (!subject || !day || !startTime || !endTime) {
+            alert('Mohon lengkapi semua field.');
+            return;
+        }
+
+        setSaving(true);
+        try {
+            const res = await fetch(`${API_BASE_URL}/schedules`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({ subject, day, startTime, endTime }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data?.message || 'Gagal menyimpan jadwal');
+
+            navigate('/jadwal');
+        } catch (err) {
+            console.error(err);
+            alert('Gagal menyimpan jadwal. Pastikan backend sudah berjalan dan token valid.');
+        } finally {
+            setSaving(false);
+        }
     };
 
     return (
@@ -56,7 +100,11 @@ const TambahJadwal = () => {
                         onClick={() => handleNavigation('/profile')}
                         title="Lihat Profil"
                     >
-                        <div className={styles.avatarPlaceholder}>👤</div>
+                        <NavbarAvatar
+                            className={styles.avatarPlaceholder}
+                            apiBaseUrl={API_BASE_URL}
+                            title="Lihat Profil"
+                        />
                     </div>
                 </div>
             </nav>
@@ -105,15 +153,26 @@ const TambahJadwal = () => {
                         <div className={styles.glassCard}>
                             <h2 className={styles.formTitle}>Tambah Jadwal Baru</h2>
                             
-                            <form className={styles.jadwalForm}>
+                            <form className={styles.jadwalForm} onSubmit={handleSubmit}>
                                 <div className={styles.inputGroup}>
                                     <label>Mata Kuliah</label>
-                                    <input type="text" placeholder="Contoh: Pemrograman Web" className={styles.inputField} />
+                                    <input
+                                        type="text"
+                                        placeholder="Contoh: Pemrograman Web"
+                                        className={styles.inputField}
+                                        value={subject}
+                                        onChange={(e) => setSubject(e.target.value)}
+                                        required
+                                    />
                                 </div>
 
                                 <div className={styles.inputGroup}>
                                     <label>Hari</label>
-                                    <select className={styles.inputField}>
+                                    <select
+                                        className={styles.inputField}
+                                        value={day}
+                                        onChange={(e) => setDay(e.target.value)}
+                                    >
                                         <option>Senin</option>
                                         <option>Selasa</option>
                                         <option>Rabu</option>
@@ -127,11 +186,23 @@ const TambahJadwal = () => {
                                 <div className={styles.timeInputs}>
                                     <div className={styles.timeGroup}>
                                         <label>Jam Mulai</label>
-                                        <input type="time" className={styles.inputField} />
+                                        <input
+                                            type="time"
+                                            className={styles.inputField}
+                                            value={startTime}
+                                            onChange={(e) => setStartTime(e.target.value)}
+                                            required
+                                        />
                                     </div>
                                     <div className={styles.timeGroup}>
                                         <label>Jam Selesai</label>
-                                        <input type="time" className={styles.inputField} />
+                                        <input
+                                            type="time"
+                                            className={styles.inputField}
+                                            value={endTime}
+                                            onChange={(e) => setEndTime(e.target.value)}
+                                            required
+                                        />
                                     </div>
                                 </div>
                                 
@@ -139,8 +210,8 @@ const TambahJadwal = () => {
                                     <button type="button" onClick={() => handleNavigation('/jadwal')} className={styles.batalButton}>
                                         Batal
                                     </button>
-                                    <button type="submit" className={styles.simpanButton}>
-                                        Simpan Jadwal
+                                    <button type="submit" className={styles.simpanButton} disabled={saving}>
+                                        {saving ? 'Menyimpan...' : 'Simpan Jadwal'}
                                     </button>
                                 </div>
                             </form>

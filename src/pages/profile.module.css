@@ -166,26 +166,6 @@
     box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
 }
 
-.editIcon {
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    background-color: white;
-    width: 35px;
-    height: 35px;
-    border-radius: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 1.2em;
-    color: #3b82f6;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-    cursor: pointer;
-    transition: transform 0.2s;
-}
-
-.editIcon:hover { transform: scale(1.1); }
-
 .userName {
     font-size: 1.8em;
     color: #1e3a8a;
