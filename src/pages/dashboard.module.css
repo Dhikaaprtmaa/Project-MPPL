@@ -112,6 +112,11 @@
     position: relative;
 }
 
+/* Mobile overlay backdrop (used when sidebar is open) */
+.sidebarBackdrop {
+    display: none;
+}
+
 /* --- SIDEBAR --- */
 .sidebar {
     width: 0; /* Default tertutup (lebar 0) */
@@ -340,11 +345,30 @@
         display: none; /* Sembunyikan search bar di HP agar tidak penuh */
     }
 
+    /* Sidebar becomes off-canvas overlay on mobile */
+    .sidebar {
+        position: fixed;
+        top: 70px; /* roughly navbar height on mobile */
+        left: 0;
+        height: calc(100vh - 70px);
+        z-index: 1001;
+        width: 0;
+        padding-right: 0;
+        box-shadow: none;
+        background-color: #ffffff;
+    }
+
     .sidebar.open {
-        position: absolute; /* Di HP, sidebar menimpa konten (overlay) */
-        height: 100%;
-        z-index: 50;
-        box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+        width: 240px;
+        box-shadow: 12px 0 28px rgba(0,0,0,0.14);
+    }
+
+    .sidebarBackdrop {
+        position: fixed;
+        inset: 70px 0 0 0;
+        background: rgba(15, 23, 42, 0.35);
+        z-index: 1000;
+        display: block;
     }
     
     .mainContent {
@@ -356,5 +380,19 @@
         align-items: flex-start;
         gap: 20px;
         
+    }
+}
+
+@media (max-width: 480px) {
+    .navbar {
+        padding: 12px 14px;
+    }
+
+    .logoImage {
+        max-width: 96px;
+    }
+
+    .mainContent {
+        padding: 16px;
     }
 }

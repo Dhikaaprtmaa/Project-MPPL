@@ -99,6 +99,11 @@
     position: relative;
 }
 
+/* Mobile overlay backdrop (shown when sidebar open) */
+.sidebarBackdrop {
+    display: none;
+}
+
 .sidebar {
     width: 0;
     background-color: #ffffff;
@@ -170,12 +175,17 @@
 /* Grid Layout */
 .tipsGrid {
     display: grid;
-    /* Responsive: minimal 300px per kolom, menyesuaikan layar */
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 30px;
     max-width: 1100px;
     margin: 0 auto;
     width: 100%;
+}
+
+@media (max-width: 1024px) {
+    .tipsGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 /* Card Style Modern (Glassmorphism) */
@@ -241,12 +251,31 @@
 @media (max-width: 768px) {
     .navbar { padding: 15px; }
     .searchBar { display: none; }
-    
+
+    /* Sidebar becomes off-canvas overlay on mobile */
+    .sidebar {
+        position: fixed;
+        top: 70px;
+        left: 0;
+        height: calc(100vh - 70px);
+        z-index: 1001;
+        width: 0;
+        padding-right: 0;
+        box-shadow: none;
+        background-color: #ffffff;
+    }
+
     .sidebar.open {
-        position: absolute;
-        height: 100%;
-        z-index: 50;
-        box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+        width: 240px;
+        box-shadow: 12px 0 28px rgba(0,0,0,0.14);
+    }
+
+    .sidebarBackdrop {
+        position: fixed;
+        inset: 70px 0 0 0;
+        background: rgba(15, 23, 42, 0.35);
+        z-index: 1000;
+        display: block;
     }
     
     .mainContent { padding: 20px; }
@@ -259,6 +288,12 @@
         font-size: 1.8em;
         margin-bottom: 30px;
     }
+}
+
+@media (max-width: 480px) {
+    .navbar { padding: 12px 14px; }
+    .logoImage { max-width: 96px; }
+    .mainContent { padding: 16px; }
 }
 
 /* Card dijadikan clickable tanpa mengubah style card */
@@ -298,6 +333,19 @@
     color: #0f172a;
     backdrop-filter: blur(10px);
     animation: modalIn 160ms ease-out;
+}
+
+/* Make modal fit on small screens */
+@media (max-width: 768px) {
+    .modalOverlay {
+        padding: 14px;
+    }
+
+    .modalCard {
+        max-width: 92vw;
+        max-height: 80vh;
+        overflow: auto;
+    }
 }
 
 @keyframes modalIn {

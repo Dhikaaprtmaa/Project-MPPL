@@ -10,6 +10,7 @@
     /* Gradient dipindahkan ke sini agar memenuhi layar */
     background: linear-gradient(110deg, #e6f2ff 0%, #85c2ff 50%, #3b82f6 100%);
     padding: 20px 40px; /* Padding agar konten tidak terlalu mepet layar */
+    overflow-x: hidden;
 }
 
 /* Main Card sekarang hanya wrapper transparan */
@@ -34,6 +35,7 @@
     flex-direction: column;
     justify-content: center;
     color: #0f172a; /* Warna teks gelap (Navy/Hitam) */
+    min-width: 0;
 }
 
 .brandBox {
@@ -100,6 +102,7 @@
     justify-content: center;
     align-items: center;
     padding: 40px;
+    min-width: 0;
 }
 
 /* Kotak Putih/Abu yang mengapung (Glassmorphism) */
@@ -235,6 +238,88 @@
     transition: background 0.2s;
 }
 
+/* Prevent accidental horizontal scroll from long words/inputs */
+.formCard,
+.leftSection,
+.rightSection {
+    max-width: 100%;
+}
+
+@media (max-width: 900px) {
+    .pageContainer {
+        padding: 16px;
+        align-items: flex-start;
+    }
+
+    .mainCard {
+        flex-direction: column;
+        min-height: auto;
+        gap: 16px;
+    }
+
+    /* Mobile/tablet: keep branding but more compact */
+    .leftSection {
+        padding: 20px 12px;
+        text-align: center;
+        align-items: center;
+    }
+
+    .logoImage {
+        max-width: 190px;
+    }
+
+    .headline {
+        font-size: 2em;
+    }
+
+    .description {
+        max-width: 100%;
+    }
+
+    .rightSection {
+        padding: 10px 0 20px 0;
+        width: 100%;
+    }
+
+    .formCard {
+        width: 100%;
+        max-width: 560px;
+        padding: 22px;
+        border-radius: 18px;
+    }
+}
+
+@media (max-width: 480px) {
+    .leftSection {
+        display: none; /* Hide decorated text area on small phones */
+    }
+
+    .formTitle {
+        text-align: center;
+    }
+
+    .formCard {
+        max-width: 100%;
+        padding: 18px;
+        border-radius: 16px;
+    }
+
+    .inputField {
+        padding: 14px 14px;
+        font-size: 16px; /* prevent iOS zoom on focus */
+    }
+
+    .submitButton,
+    .socialBtn {
+        padding: 14px;
+        min-height: 48px; /* touch-friendly */
+    }
+
+    .tabContainer {
+        margin-bottom: 18px;
+    }
+}
+
 .submitButton:hover {
     background-color: #172554;
     box-shadow: 0 5px 15px rgba(30, 58, 138, 0.3);
@@ -325,5 +410,16 @@
     
     .formCard {
         padding: 25px;
+    }
+}
+
+/* Extra small devices */
+@media (max-width: 360px) {
+    .formCard {
+        padding: 16px;
+    }
+
+    .headline {
+        font-size: 1.8em;
     }
 }

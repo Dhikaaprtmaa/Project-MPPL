@@ -17,6 +17,11 @@
 .menuToggle:hover { background-color: #f0f0f0; }
 .avatarPlaceholder { width: 40px; height: 40px; background-color: #93c5fd; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: white; border: 2px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); cursor: pointer; }
 .contentWrapper { display: flex; flex: 1; position: relative; }
+
+/* Mobile overlay backdrop (shown when sidebar open) */
+.sidebarBackdrop {
+    display: none;
+}
 .sidebar { width: 0; background-color: #ffffff; display: flex; flex-direction: column; padding-top: 20px; transition: width 0.3s ease, padding 0.3s ease; overflow: hidden; white-space: nowrap; border-right: 1px solid #e2e8f0; height: calc(100vh - 80px); }
 .sidebar.open { width: 240px; padding-right: 10px; }
 .navMenu { display: flex; flex-direction: column; width: 240px; }
@@ -72,7 +77,52 @@
 
 /* Result Grid */
 .resultsGrid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+@media (max-width: 1024px) {
+    .resultsGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .navbar { padding: 12px 14px; }
+    .logoImage { max-width: 96px; }
+
+    /* Sidebar becomes off-canvas overlay on mobile */
+    .sidebar {
+        position: fixed;
+        top: 70px;
+        left: 0;
+        height: calc(100vh - 70px);
+        z-index: 1001;
+        width: 0;
+        padding-right: 0;
+        box-shadow: none;
+        background-color: #ffffff;
+    }
+
+    .sidebar.open {
+        width: 240px;
+        box-shadow: 12px 0 28px rgba(0,0,0,0.14);
+    }
+
+    .sidebarBackdrop {
+        position: fixed;
+        inset: 70px 0 0 0;
+        background: rgba(15, 23, 42, 0.35);
+        z-index: 1000;
+        display: block;
+    }
+
+    .mainContent { padding: 20px 14px; }
+
+    .resultsGrid {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* General Result Card Style */

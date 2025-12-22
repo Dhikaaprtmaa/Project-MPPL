@@ -156,6 +156,13 @@ const TipsBelajar = () => {
 
             {/* --- LAYOUT BAWAH --- */}
             <div className={styles.contentWrapper}>
+                {isSidebarOpen && (
+                    <div
+                        className={styles.sidebarBackdrop}
+                        onClick={() => setIsSidebarOpen(false)}
+                        aria-hidden="true"
+                    />
+                )}
                 
                 {/* --- SIDEBAR --- */}
                 <aside className={`${styles.sidebar} ${isSidebarOpen ? styles.open : ''}`}>

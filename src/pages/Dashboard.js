@@ -243,6 +243,13 @@ const Dashboard = () => {
 
             {/* --- LAYOUT BAWAH (Sidebar + Main Content) --- */}
             <div className={styles.contentWrapper}>
+                {isSidebarOpen && (
+                    <div
+                        className={styles.sidebarBackdrop}
+                        onClick={() => setIsSidebarOpen(false)}
+                        aria-hidden="true"
+                    />
+                )}
                 
                 {/* --- SIDEBAR (Muncul dari kiri) --- */}
                 <aside className={`${styles.sidebar} ${isSidebarOpen ? styles.open : ''}`}>
