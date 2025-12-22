@@ -232,6 +232,11 @@
     margin: 0;
 }
 
+/* Utility: render content with \n as line breaks */
+.preLine {
+    white-space: pre-line;
+}
+
 /* Responsiveness */
 @media (max-width: 768px) {
     .navbar { padding: 15px; }

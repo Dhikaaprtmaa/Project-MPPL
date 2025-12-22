@@ -207,41 +207,16 @@
     color: #2563eb; /* Biru cerah */
     font-weight: 600;
     cursor: pointer;
+    background: transparent;
+    border: none;
+    padding: 0;
 }
 
-/* Baris Opsi (Ingat saya & Lupa password) */
-.optionsRow {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.9em;
-    margin-bottom: 25px;
-    color: #64748b;
-}
-
-.checkboxLabel {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-    font-weight: 500;
-}
-/* Custom style untuk checkbox agar lebih rapi (opsional) */
-.checkboxLabel input[type="checkbox"] {
-    accent-color: #2563eb;
-    width: 16px;
-    height: 16px;
-}
-
-.forgotPassword {
-    color: #64748b;
-    cursor: pointer;
-    margin: 0;
-    font-weight: 500;
-    transition: color 0.2s;
-}
-.forgotPassword:hover {
-    color: #2563eb;
+.inlineError {
+    margin-top: 8px;
+    font-size: 0.85em;
+    color: #dc2626; /* red-600 */
+    font-weight: 600;
 }
 
 /* Tombol Submit Utama */
@@ -255,6 +230,7 @@
     font-weight: 700;
     font-size: 1.05em;
     cursor: pointer;
+    margin-top: 6px;
     margin-bottom: 25px;
     transition: background 0.2s;
 }
@@ -299,7 +275,6 @@
 /* Style Ikon Sementara */
 .googleIcon { color: #DB4437; font-weight: 900; font-size: 1.2em; }
 .fbIcon { color: #4267B2; font-weight: 900; font-size: 1.2em; }
-.emailIcon { color: #64748b; font-weight: 900; font-size: 1.2em; }
 
 .termsText {
     font-size: 0.75em;

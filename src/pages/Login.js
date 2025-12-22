@@ -9,6 +9,7 @@ import { supabase } from '../config/supabaseClient';
 const LoginForm = ({ setIsLogin }) => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
     const { login } = useAuth(); 
 
     const handleSubmit = (e) => {
@@ -34,22 +35,22 @@ const LoginForm = ({ setIsLogin }) => {
                 <label>Password</label>
                 <div className={styles.passwordWrapper}>
                     <input 
-                        type="password" 
-                        placeholder="minimal 6 karakter"
+                        type={showPassword ? 'text' : 'password'} 
+                        placeholder="Password Kamu"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         required
                         className={styles.inputField}
                     />
-                    <span className={styles.showPassword}>Tampilkan</span>
+                    <button
+                        type="button"
+                        className={styles.showPassword}
+                        onClick={() => setShowPassword((v) => !v)}
+                        aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                    >
+                        {showPassword ? 'Sembunyikan' : 'Tampilkan'}
+                    </button>
                 </div>
-            </div>
-
-            <div className={styles.optionsRow}>
-                <label className={styles.checkboxLabel}>
-                    <input type="checkbox" /> Ingat saya
-                </label>
-                <p className={styles.forgotPassword}>Lupa kata sandi?</p>
             </div>
             
             {/* Tombol Login tidak perlu ditampilkan karena sudah ada di Tab atas, 
@@ -72,12 +73,16 @@ const SignupForm = ({ setIsLogin }) => {
     const [lastName, setLastName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
     const { signup } = useAuth(); 
 
     const handleSignup = (e) => {
         e.preventDefault();
+        if (confirmPassword && password !== confirmPassword) return;
         signup({ firstName, lastName, email, password });
     };
+
+    const isMismatch = confirmPassword.length > 0 && password !== confirmPassword;
 
     return (
         <form className={styles.formContent} onSubmit={handleSignup}>
@@ -121,7 +126,7 @@ const SignupForm = ({ setIsLogin }) => {
             <div className={styles.inputGroup}>
                 <label>Password</label>
                 <input 
-                    type="password" 
+                    type="password"
                     placeholder="Buat password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -129,8 +134,28 @@ const SignupForm = ({ setIsLogin }) => {
                     className={styles.inputField}
                 />
             </div>
+
+            <div className={styles.inputGroup}>
+                <label>Konfirmasi Password</label>
+                <input
+                    type="password"
+                    placeholder="Ulangi password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    required
+                    className={styles.inputField}
+                    aria-invalid={isMismatch ? 'true' : 'false'}
+                />
+                {isMismatch && (
+                    <div className={styles.inlineError} role="alert">
+                        Password tidak sesuai
+                    </div>
+                )}
+            </div>
             
-            <button type="submit" className={styles.submitButton}>Daftar Sekarang</button>
+            <button type="submit" className={styles.submitButton} disabled={isMismatch}>
+                Daftar Sekarang
+            </button>
         </form>
     );
 };
@@ -204,12 +229,6 @@ const Login = () => {
                         <div className={styles.socialContainer}>
                             <button className={styles.socialBtn} onClick={handleGoogleLogin}>
                                 <span className={styles.googleIcon}>G</span> Continue with Google
-                            </button>
-                            <button className={styles.socialBtn}>
-                                <span className={styles.fbIcon}>f</span> Continue with Facebook
-                            </button>
-                            <button className={styles.socialBtn}>
-                                <span className={styles.emailIcon}>@</span> Continue with Email
                             </button>
                             <p className={styles.termsText}>
                                 Dengan membuat akun, Anda menerima Syarat & Ketentuan STUDIA.

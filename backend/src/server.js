@@ -179,6 +179,22 @@ app.get('/schedules', requireAuth, async (req, res) => {
   }
 });
 
+// --- TIPS BELAJAR ---
+// GET /tips
+// Returns all StudyTip records. Kept behind requireAuth to stay consistent with other app endpoints.
+app.get('/tips', requireAuth, async (req, res) => {
+  try {
+    const tips = await prisma.studyTip.findMany({
+      orderBy: { createdAt: 'desc' },
+      select: { id: true, title: true, content: true, category: true, createdAt: true },
+    });
+
+    return res.json({ tips });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to load tips' });
+  }
+});
+
 // --- SEARCH (Schedules + Pomodoro Sessions + Tips Belajar) ---
 // GET /search?q=...&type=Jadwal|Sesi Pomodoro|Tips
 // Notes:

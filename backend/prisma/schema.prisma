@@ -91,5 +91,6 @@ model StudyTip {
   title     String
   content   String
   category  String
+  icon      String?
   createdAt DateTime @default(now())
 }

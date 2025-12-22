@@ -13,109 +13,66 @@ const TipsBelajar = () => {
 
     const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:4000';
 
+    const [tips, setTips] = useState([]);
+    const [loadingTips, setLoadingTips] = useState(true);
+    const [tipsError, setTipsError] = useState('');
+
     const [activeTipId, setActiveTipId] = useState(null);
     const modalRef = useRef(null);
 
-    const tips = useMemo(() => ([
-        {
-            id: 'pomodoro',
-            title: 'Teknik Pomodoro',
-            desc: 'Fokus belajar 25 menit, lalu istirahat 5 menit agar otak tetap segar.',
-            icon: '🍅',
-            longDesc:
-                'Teknik Pomodoro membantu kamu fokus dengan membagi waktu belajar ke dalam blok singkat yang konsisten. Cocok untuk menghindari burnout dan menjaga energi.',
-            points: [
-                'Tentukan target belajar yang jelas (misal: selesaikan 10 soal).',
-                'Set timer 25 menit untuk fokus penuh (tanpa distraksi).',
-                'Istirahat 5 menit: minum, peregangan, jalan sebentar.',
-                'Ulangi 3–4 siklus, lalu ambil istirahat lebih panjang 15–30 menit.',
-            ],
-            example:
-                'Contoh: 25 menit belajar Algoritma → 5 menit istirahat → 25 menit latihan soal → 5 menit istirahat.',
-        },
-        {
-            id: 'feynman',
-            title: 'Metode Feynman',
-            desc: 'Pahami materi sulit dengan cara mencoba mengajarkannya ke orang lain.',
-            icon: '🧠',
-            longDesc:
-                'Metode Feynman membuat kamu benar-benar paham karena kamu dipaksa menjelaskan dengan bahasa sederhana. Kalau kamu tidak bisa menjelaskan, berarti masih ada bagian yang belum kamu kuasai.',
-            points: [
-                'Pilih topik yang ingin dipahami.',
-                'Jelaskan topik itu seolah-olah ke anak SMP (bahasa mudah).',
-                'Temukan bagian yang bikin kamu macet → balik ke sumber belajar.',
-                'Ulangi sampai penjelasan kamu ringkas dan jelas.',
-            ],
-            example:
-                'Contoh: Jelaskan “Binary Search” dengan analogi cari kata di kamus.',
-        },
-        {
-            id: 'active-recall',
-            title: 'Active Recall',
-            desc: 'Uji ingatanmu secara aktif dengan menutup buku. Jangan hanya membaca ulang.',
-            icon: '🔄',
-            longDesc:
-                'Active Recall melatih otak mengambil informasi dari memori, bukan sekadar mengenali. Ini jauh lebih efektif untuk jangka panjang.',
-            points: [
-                'Setelah baca materi, tutup catatan.',
-                'Tulis/ucapkan poin penting dari ingatan.',
-                'Cek kembali: apa yang kurang, lalu perbaiki.',
-                'Ulangi secara berkala.',
-            ],
-            example:
-                'Contoh: Setelah belajar SQL JOIN, coba tulis ulang perbedaan INNER/LEFT JOIN tanpa lihat catatan.',
-        },
-        {
-            id: 'spaced-repetition',
-            title: 'Spaced Repetition',
-            desc: 'Ulangi materi pelajaran secara berkala (hari ini, lusa, seminggu lagi) agar tidak cepat lupa.',
-            icon: '📅',
-            longDesc:
-                'Dengan Spaced Repetition, kamu mengulang ketika otak mulai lupa. Hasilnya: lebih kuat di memori jangka panjang dan lebih hemat waktu daripada belajar mepet deadline.',
-            points: [
-                'Buat rangkuman ringkas atau flashcard.',
-                'Ulangi dengan jeda: H+0, H+2, H+7, H+14 (contoh).',
-                'Fokuskan pada materi yang masih sering salah.',
-            ],
-            example:
-                'Contoh: Hafalan istilah jaringan komputer pakai flashcard, ditinjau ulang sesuai jadwal.',
-        },
-        {
-            id: 'learning-by-doing',
-            title: 'Learning by Doing',
-            desc: 'Teori saja tidak cukup, segera praktikkan materi ke dalam bentuk kode atau latihan soal.',
-            icon: '💻',
-            longDesc:
-                'Belajar efektif terjadi saat kamu mempraktikkan. Praktik memperlihatkan gap pemahaman dan membuat kamu terbiasa memecahkan masalah nyata.',
-            points: [
-                'Ubah teori jadi latihan kecil (mini project).',
-                'Mulai dari yang sederhana, lalu naik tingkat.',
-                'Catat error/bug yang sering muncul dan solusinya.',
-            ],
-            example:
-                'Contoh: Setelah belajar API, buat mini project CRUD sederhana pakai fetch/axios.',
-        },
-        {
-            id: 'konsistensi',
-            title: 'Jaga Konsistensi',
-            desc: 'Lebih baik belajar 30 menit setiap hari daripada belajar 5 jam sekaligus tapi jarang.',
-            icon: '⏳',
-            longDesc:
-                'Konsistensi menjaga momentum dan membuat belajar terasa ringan. Kebiasaan kecil tapi rutin lebih mudah dipertahankan daripada sprint panjang yang menguras tenaga.',
-            points: [
-                'Tetapkan waktu belajar harian (contoh: 20:00–20:30).',
-                'Mulai dari target kecil, yang penting rutin.',
-                'Gunakan tracking: checklist atau statistik waktu belajar.',
-            ],
-            example:
-                'Contoh: 30 menit latihan soal tiap malam selama 2 minggu lebih stabil daripada 7 jam di akhir pekan.',
-        },
-    ]), []);
-
-    const activeTip = useMemo(() => tips.find((t) => t.id === activeTipId) || null, [tips, activeTipId]);
+    // Modal reads selected tip by id
+    const activeTip = useMemo(() => tips.find((t) => String(t.id) === String(activeTipId)) || null, [tips, activeTipId]);
 
     const closeModal = () => setActiveTipId(null);
 
+    // Load tips from backend (single source of truth)
+    useEffect(() => {
+        const loadTips = async () => {
+            const token = localStorage.getItem('userToken');
+            if (!token) {
+                navigate('/login');
+                return;
+            }
+
+            setLoadingTips(true);
+            setTipsError('');
+            try {
+                const res = await fetch(`${API_BASE_URL}/tips`, {
+                    headers: { Authorization: `Bearer ${token}` },
+                });
+
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data?.message || 'Gagal memuat tips');
+
+                const mapped = Array.isArray(data.tips)
+                    ? data.tips.map((t) => ({
+                        id: t.id,
+                        title: t.title,
+                                                // Card preview: first paragraph only (before the first blank line).
+                                                // Full rich content is kept in `content` for the modal.
+                                                desc: String(t.content || '')
+                                                        .split(/\r?\n\r?\n/)[0]
+                                                        .trim(),
+                        content: t.content,
+                        category: t.category,
+                                                icon: t.icon || '💡',
+                      }))
+                    : [];
+
+                setTips(mapped);
+            } catch (e) {
+                console.error(e);
+                setTips([]);
+                setTipsError('Gagal memuat tips belajar.');
+            } finally {
+                setLoadingTips(false);
+            }
+        };
+
+        loadTips();
+    }, [API_BASE_URL, navigate]);
+
+    // Modal behavior (ESC close + focus trap-ish)
     useEffect(() => {
         if (!activeTipId) return;
 
@@ -240,7 +197,11 @@ const TipsBelajar = () => {
                     <h1 className={styles.pageTitle}>6 Tips Belajar Efektif</h1>
 
                     <div className={styles.tipsGrid}>
-                        {tips.map((tip) => (
+                        {loadingTips ? (
+                            <p style={{ marginTop: 8 }}>Memuat tips...</p>
+                        ) : tipsError ? (
+                            <p style={{ marginTop: 8, color: '#b91c1c' }}>{tipsError}</p>
+                        ) : tips.map((tip) => (
                             <button
                                 key={tip.id}
                                 type="button"
@@ -253,7 +214,7 @@ const TipsBelajar = () => {
                                         <span className={styles.cardIcon}>{tip.icon}</span>
                                         <h2 className={styles.tipTitle}>{tip.title}</h2>
                                     </div>
-                                    <p className={styles.tipDesc}>{tip.desc}</p>
+                                    <p className={`${styles.tipDesc} ${styles.preLine}`}>{tip.desc}</p>
                                 </div>
                             </button>
                         ))}
@@ -290,23 +251,16 @@ const TipsBelajar = () => {
                                     </button>
                                 </div>
 
-                                <p className={styles.modalLongDesc}>{activeTip.longDesc}</p>
+                                <p className={`${styles.modalLongDesc} ${styles.preLine}`}>{activeTip.content || ''}</p>
 
-                                <div className={styles.modalSection}>
-                                    <h3 className={styles.modalSectionTitle}>Langkah praktis</h3>
-                                    <ul className={styles.modalList}>
-                                        {(activeTip.points || []).map((p, idx) => (
-                                            <li key={idx}>{p}</li>
-                                        ))}
-                                    </ul>
-                                </div>
-
-                                {activeTip.example ? (
+                                {activeTip.category ? (
                                     <div className={styles.modalSection}>
-                                        <h3 className={styles.modalSectionTitle}>Contoh</h3>
-                                        <div className={styles.modalExample}>{activeTip.example}</div>
+                                        <h3 className={styles.modalSectionTitle}>Kategori</h3>
+                                        <div className={styles.modalExample}>{activeTip.category}</div>
                                     </div>
                                 ) : null}
+
+                                {/* Source of truth is DB content; keep modal simple */}
                             </div>
                         </div>
                     ) : null}

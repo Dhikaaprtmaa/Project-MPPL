@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 // Import Logo
 import studiaLogo from '../assets/logo.png'; 
 import NavbarAvatar from '../components/NavbarAvatar';
+import { handleLogout as supabaseHandleLogout } from '../utils/logout';
 
 const Profile = () => {
     const { logout } = useAuth();
@@ -80,9 +81,12 @@ const Profile = () => {
     };
 
     const handleLogout = () => {
-        // Logika logout dari context, lalu redirect ke login
+        // 1) Supabase signOut (prevents auto-login after refresh)
+        // 2) Clear localStorage auth caches
+        // 3) Redirect to /login
+        // Also call context logout to update in-app auth state immediately.
+        supabaseHandleLogout({ navigate });
         logout();
-        navigate('/login');
     };
 
     return (
