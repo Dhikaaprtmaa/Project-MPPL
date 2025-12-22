@@ -57,7 +57,6 @@ const SearchPage = () => {
                     </div>
                 </div>
                 <div className={styles.rightNav}>
-                    {/* Search bar kecil di navbar dihilangkan/disembunyikan di page ini agar fokus ke yang besar */}
                     <div className={styles.profileIcon} onClick={() => handleNavigation('/profile')}>
                         <NavbarAvatar
                             className={styles.avatarPlaceholder}
@@ -89,12 +88,12 @@ const SearchPage = () => {
                             <span className={styles.searchIcon}>🔍</span>
                             <input 
                                 type="text" 
-                                placeholder="Cari mata kuliah, tips, atau jadwal..." 
+                                // PERUBAHAN: Placeholder diperbarui
+                                placeholder="Cari sesi pomodoro, tips, atau jadwal..." 
                                 value={searchTerm}
                                 onChange={(e) => {
                                     const v = e.target.value;
                                     setSearchTerm(v);
-                                    // Search as you type (debounce ringan via timeout kecil)
                                     window.clearTimeout(window.__studiaSearchT);
                                     window.__studiaSearchT = window.setTimeout(() => runSearch(v, activeFilter), 250);
                                 }}
@@ -104,7 +103,8 @@ const SearchPage = () => {
 
                         {/* 2. FILTER CHIPS */}
                         <div className={styles.filterChips}>
-                            {['Semua', 'Mata Kuliah', 'Jadwal', 'Tips'].map(filter => (
+                            {/* PERUBAHAN: List Filter diubah dari 'Mata Kuliah' ke 'Sesi Pomodoro' */}
+                            {['Semua', 'Sesi Pomodoro', 'Jadwal', 'Tips'].map(filter => (
                                 <button 
                                     key={filter}
                                     className={`${styles.chip} ${activeFilter === filter ? styles.activeChip : ''}`}
@@ -127,10 +127,28 @@ const SearchPage = () => {
                                 </div>
                             ) : results.length > 0 ? (
                                 results.map((item, index) => (
-                                    <div key={index} className={`${styles.resultCard} ${styles[item.type.replace(/\s/g, '')]}`}>
+                                    // Note: Pastikan di CSS ada class .SesiPomodoro jika item.type="Sesi Pomodoro"
+                                    <div
+                                        key={index}
+                                        className={`${styles.resultCard} ${styles[item.type.replace(/\s/g, '')]}`}
+                                        onClick={() => {
+                                            const target = typeof item?.route === 'string' && item.route.trim() ? item.route : '/dashboard';
+                                            handleNavigation(target);
+                                        }}
+                                        role="button"
+                                        tabIndex={0}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' || e.key === ' ') {
+                                                const target = typeof item?.route === 'string' && item.route.trim() ? item.route : '/dashboard';
+                                                handleNavigation(target);
+                                            }
+                                        }}
+                                    >
                                         <div className={styles.cardHeader}>
                                             <span className={styles.typeLabel}>{item.type}</span>
-                                            {item.type === 'Mata Kuliah' && <span className={styles.playIcon}>▶</span>}
+                                            
+                                            {/* PERUBAHAN: Logic Icon Play menyesuaikan Sesi Pomodoro */}
+                                            {item.type === 'Sesi Pomodoro' && <span className={styles.playIcon}>▶</span>}
                                         </div>
                                         <h3 className={styles.resultTitle}>{item.title}</h3>
                                         <p className={styles.resultDesc}>{item.desc}</p>
@@ -141,7 +159,7 @@ const SearchPage = () => {
                                 <div className={styles.emptyState}>
                                     <div className={styles.sadIcon}>😕</div>
                                     <h3>Ups, tidak ditemukan.</h3>
-                                    <p>Untuk saat ini search baru mendukung Jadwal. Coba kata kunci seperti "Senin" atau nama mata kuliah.</p>
+                                    <p>Coba kata kunci lain seperti nama sesi atau jadwal.</p>
                                 </div>
                             )}
                         </div>

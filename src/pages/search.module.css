@@ -85,8 +85,10 @@
 .resultCard:hover { transform: translateY(-5px); background: rgba(255,255,255,0.8); }
 
 /* Card Variations based on Type */
-.MataKuliah {
-    border-left: 5px solid #3b82f6; /* Aksen Biru */
+.SesiPomodoro {
+    /* Style background color atau border sesuai keinginan */
+    background-color: #e3f2fd; /* Contoh warna biru muda */
+    border-left: 5px solid #2196f3;
 }
 .Tips {
     border-left: 5px solid #10b981; /* Aksen Hijau */

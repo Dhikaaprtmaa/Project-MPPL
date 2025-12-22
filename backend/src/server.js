@@ -5,6 +5,7 @@ import jwt from 'jsonwebtoken';
 
 import { prisma } from './prisma.js';
 import { requireAuth, signAccessToken } from './auth.js';
+// NOTE: avoid timezone-specific weekly stats for now (rollback to previous behavior)
 
 dotenv.config();
 
@@ -105,6 +106,44 @@ app.post('/auth/login', async (req, res) => {
   }
 });
 
+// --- GOOGLE LOGIN (Token Exchange) ---
+// POST /auth/google-login { email, name, googleId? }
+// Creates user if needed, then returns a backend JWT signed with JWT_SECRET.
+app.post('/auth/google-login', async (req, res) => {
+  const { email, name, googleId } = req.body ?? {};
+  if (!email || typeof email !== 'string') {
+    return res.status(400).json({ message: 'email is required' });
+  }
+
+  try {
+    const normalizedEmail = email.trim().toLowerCase();
+    const displayName = typeof name === 'string' && name.trim() ? name.trim() : normalizedEmail.split('@')[0];
+
+    const user = await prisma.user.upsert({
+      where: { email: normalizedEmail },
+      update: {
+        // Keep latest name from Google (safe update)
+        ...(displayName ? { name: displayName } : {}),
+      },
+      create: {
+        email: normalizedEmail,
+        name: displayName,
+        // Password not used for OAuth users; keep a non-empty placeholder for schema.
+        password: `oauth:${googleId || 'google'}`,
+      },
+      select: { id: true, email: true, name: true, createdAt: true },
+    });
+
+    const secret = process.env.JWT_SECRET;
+    if (!secret) return res.status(500).json({ message: 'Server misconfigured: JWT_SECRET missing' });
+
+    const token = signAccessToken({ sub: user.id, email: user.email, name: user.name }, secret);
+    return res.json({ token, user });
+  } catch (err) {
+    return res.status(500).json({ message: 'Google login failed', details: String(err?.message ?? err) });
+  }
+});
+
 app.get('/me', requireAuth, async (req, res) => {
   try {
     const userId = Number(req.user?.sub);
@@ -140,41 +179,77 @@ app.get('/schedules', requireAuth, async (req, res) => {
   }
 });
 
-// --- SEARCH (minimal, schedules only) ---
-// GET /search?q=...&type=Semua|Jadwal
+// --- SEARCH (Schedules + Pomodoro Sessions) ---
+// GET /search?q=...&type=Semua|Jadwal|Sesi Pomodoro
 app.get('/search', requireAuth, async (req, res) => {
   const userId = Number(req.user?.sub);
   const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
   const type = typeof req.query.type === 'string' ? req.query.type : 'Semua';
 
-  // For now we only support searching schedules.
-  if (type !== 'Semua' && type !== 'Jadwal') {
+  const allowSchedules = type === 'Semua' || type === 'Jadwal';
+  const allowPomodoros = type === 'Semua' || type === 'Sesi Pomodoro';
+
+  if (!allowSchedules && !allowPomodoros) {
+    return res.json({ results: [] });
+  }
+
+  // Optional: if query is empty, return empty to avoid dumping all data
+  // (keep behavior conservative)
+  if (!q) {
     return res.json({ results: [] });
   }
 
   try {
-    const schedules = await prisma.schedule.findMany({
-      where: {
-        userId,
-        ...(q
-          ? {
-              OR: [
-                { subject: { contains: q, mode: 'insensitive' } },
-                { day: { contains: q, mode: 'insensitive' } },
-              ],
-            }
-          : {}),
-      },
-      orderBy: [{ day: 'asc' }, { startTime: 'asc' }],
-    });
+    const results = [];
 
-    const results = schedules.map((s) => ({
-      type: 'Jadwal',
-      title: `${s.day}: ${s.subject}`,
-      desc: `${s.startTime} - ${s.endTime}`,
-      id: `schedule:${s.id}`,
-      scheduleId: s.id,
-    }));
+    if (allowSchedules) {
+      const schedules = await prisma.schedule.findMany({
+        where: {
+          userId,
+          OR: [
+            { subject: { contains: q, mode: 'insensitive' } },
+            { day: { contains: q, mode: 'insensitive' } },
+          ],
+        },
+        orderBy: [{ day: 'asc' }, { startTime: 'asc' }],
+      });
+
+      results.push(
+        ...schedules.map((s) => ({
+          type: 'Jadwal',
+          title: s.subject,
+          desc: `${s.day} • ${s.startTime} - ${s.endTime}`,
+          id: `schedule-${s.id}`,
+          route: '/jadwal',
+        }))
+      );
+    }
+
+    if (allowPomodoros) {
+      const pomodoros = await prisma.pomodoroSession.findMany({
+        where: {
+          userId,
+          title: { contains: q, mode: 'insensitive' },
+        },
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          title: true,
+          focusMinutes: true,
+          breakMinutes: true,
+        },
+      });
+
+      results.push(
+        ...pomodoros.map((p) => ({
+          type: 'Sesi Pomodoro',
+          title: p.title,
+          desc: `${p.focusMinutes} menit fokus / ${p.breakMinutes} menit istirahat`,
+          id: `pomodoro-${p.id}`,
+          route: `/pandoromo?sessionId=${p.id}`,
+        }))
+      );
+    }
 
     return res.json({ results });
   } catch (err) {
@@ -456,11 +531,51 @@ app.delete('/pomodoro/tasks/:taskId', requireAuth, async (req, res) => {
 // Spent today (focus minutes only)
 app.get('/pomodoro/spent-today', requireAuth, async (req, res) => {
   const userId = Number(req.user?.sub);
+  // Use Asia/Jakarta day boundaries to match user expectation.
+  // Convert "today 00:00" in WIB to a UTC Date range.
   const now = new Date();
-  const start = new Date(now);
-  start.setHours(0, 0, 0, 0);
+  const tz = 'Asia/Jakarta';
+
+  const dtf = new Intl.DateTimeFormat('en-CA', {
+    timeZone: tz,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  });
+
+  const parts = dtf.formatToParts(now);
+  const map = {};
+  for (const p of parts) {
+    if (p.type !== 'literal') map[p.type] = p.value;
+  }
+
+  // UTC candidate for Y-M-D 00:00
+  const utcCandidate = new Date(Date.UTC(Number(map.year), Number(map.month) - 1, Number(map.day), 0, 0, 0));
+  // Determine timezone offset at that moment
+  const parts2 = dtf.formatToParts(utcCandidate);
+  const map2 = {};
+  for (const p of parts2) {
+    if (p.type !== 'literal') map2[p.type] = p.value;
+  }
+  const asWallClockUtc = new Date(
+    Date.UTC(
+      Number(map2.year),
+      Number(map2.month) - 1,
+      Number(map2.day),
+      Number(map2.hour),
+      Number(map2.minute),
+      Number(map2.second)
+    )
+  );
+  const offsetMs = asWallClockUtc.getTime() - utcCandidate.getTime();
+
+  const start = new Date(utcCandidate.getTime() - offsetMs);
   const end = new Date(start);
-  end.setDate(end.getDate() + 1);
+  end.setUTCDate(end.getUTCDate() + 1);
 
   try {
     const sessions = await prisma.pomodoroSession.findMany({

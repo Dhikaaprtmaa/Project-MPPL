@@ -3,25 +3,17 @@ import React, { useState } from 'react';
 import styles from './login.module.css';
 import { useAuth } from '../context/AuthContext'; 
 import studiaLogo from '../assets/logo.png';
+import { supabase } from '../config/supabaseClient';
 
 // --- Komponen Form Login ---
 const LoginForm = ({ setIsLogin }) => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [notice, setNotice] = useState('');
-    const [error, setError] = useState('');
     const { login } = useAuth(); 
 
-    const handleSubmit = async (e) => {
+    const handleSubmit = (e) => {
         e.preventDefault();
-        setNotice('');
-        setError('');
-        const result = await login(email, password);
-        if (result?.ok) {
-            setNotice('Berhasil login. Mengalihkan...');
-            return;
-        }
-        setError(result?.message || 'Login gagal');
+        login(email, password); 
     };
 
     return (
@@ -70,22 +62,6 @@ const LoginForm = ({ setIsLogin }) => {
                 Saya akan tambahkan tombol Submit di bawah agar form bisa dikirim.
             */}
             <button type="submit" className={styles.submitButton}>Masuk Sekarang</button>
-
-            {(notice || error) && (
-                <div
-                    style={{
-                        marginTop: 12,
-                        padding: '10px 12px',
-                        borderRadius: 10,
-                        fontWeight: 600,
-                        background: error ? '#fee2e2' : '#dcfce7',
-                        color: error ? '#991b1b' : '#14532d',
-                        border: `1px solid ${error ? '#fecaca' : '#86efac'}`,
-                    }}
-                >
-                    {error || notice}
-                </div>
-            )}
         </form>
     );
 };
@@ -96,21 +72,11 @@ const SignupForm = ({ setIsLogin }) => {
     const [lastName, setLastName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [notice, setNotice] = useState('');
-    const [error, setError] = useState('');
     const { signup } = useAuth(); 
 
-    const handleSignup = async (e) => {
+    const handleSignup = (e) => {
         e.preventDefault();
-        setNotice('');
-        setError('');
-        const result = await signup({ firstName, lastName, email, password });
-        if (result?.ok) {
-            setNotice('Pendaftaran berhasil. Silakan login.');
-            setIsLogin(true);
-            return;
-        }
-        setError(result?.message || 'Sign up gagal');
+        signup({ firstName, lastName, email, password });
     };
 
     return (
@@ -165,22 +131,6 @@ const SignupForm = ({ setIsLogin }) => {
             </div>
             
             <button type="submit" className={styles.submitButton}>Daftar Sekarang</button>
-
-            {(notice || error) && (
-                <div
-                    style={{
-                        marginTop: 12,
-                        padding: '10px 12px',
-                        borderRadius: 10,
-                        fontWeight: 600,
-                        background: error ? '#fee2e2' : '#dcfce7',
-                        color: error ? '#991b1b' : '#14532d',
-                        border: `1px solid ${error ? '#fecaca' : '#86efac'}`,
-                    }}
-                >
-                    {error || notice}
-                </div>
-            )}
         </form>
     );
 };
@@ -188,6 +138,20 @@ const SignupForm = ({ setIsLogin }) => {
 // --- Komponen Utama ---
 const Login = () => {
     const [isLogin, setIsLogin] = useState(true); 
+
+    const handleGoogleLogin = async () => {
+        try {
+            const { error } = await supabase.auth.signInWithOAuth({
+                provider: 'google',
+                options: {
+                    redirectTo: window.location.origin,
+                },
+            });
+            if (error) throw error;
+        } catch (err) {
+            alert(err?.message || 'Login Google gagal');
+        }
+    };
 
     return (
         <div className={styles.pageContainer}>
@@ -238,7 +202,7 @@ const Login = () => {
 
                         {/* Social Buttons */}
                         <div className={styles.socialContainer}>
-                            <button className={styles.socialBtn}>
+                            <button className={styles.socialBtn} onClick={handleGoogleLogin}>
                                 <span className={styles.googleIcon}>G</span> Continue with Google
                             </button>
                             <button className={styles.socialBtn}>
