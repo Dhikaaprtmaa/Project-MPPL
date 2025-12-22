@@ -638,17 +638,40 @@ app.get('/pomodoro/spent-today', requireAuth, async (req, res) => {
 app.get('/stats/weekly', requireAuth, async (req, res) => {
   const userId = Number(req.user?.sub);
 
-  const now = new Date();
-  const start = new Date(now);
-  // Start of week (Sunday)
-  start.setHours(0, 0, 0, 0);
-  start.setDate(start.getDate() - start.getDay());
-
-  const end = new Date(start);
-  end.setDate(end.getDate() + 7);
-
   try {
-    // Aggregate from Pomodoro focus minutes (break is never counted).
+    // Hard-coded timezone: WIB (UTC+7)
+    // We bucket sessions by their "WIB day" so the chart matches what users in Indonesia expect.
+    const WIB_OFFSET = 7 * 60 * 60 * 1000;
+
+    // If auth decoded payload is unexpectedly missing sub, don't crash.
+    // Still return a stable JSON shape so the frontend won't blow up.
+    if (!Number.isFinite(userId) || userId <= 0) {
+      return res.status(401).json({
+        message: 'Invalid token payload: missing sub',
+        minutesByDay: [0, 0, 0, 0, 0, 0, 0],
+        totalMinutes: 0,
+      });
+    }
+
+    // Compute week bounds in WIB, then convert back to UTC for the DB query.
+    // Approach:
+    // 1) Shift "now" into WIB.
+    // 2) Compute Sunday 00:00 (WIB) and next Sunday 00:00 (WIB) using UTC getters/setters.
+    // 3) Shift back to UTC (subtract offset) to query createdAt stored in UTC.
+    const nowUtc = new Date();
+    const nowWib = new Date(nowUtc.getTime() + WIB_OFFSET);
+
+    const startWib = new Date(nowWib);
+    startWib.setUTCHours(0, 0, 0, 0);
+    startWib.setUTCDate(startWib.getUTCDate() - startWib.getUTCDay()); // Sunday 00:00 WIB
+
+    const endWib = new Date(startWib);
+    endWib.setUTCDate(endWib.getUTCDate() + 7); // Next Sunday 00:00 WIB
+
+    const start = new Date(startWib.getTime() - WIB_OFFSET);
+    const end = new Date(endWib.getTime() - WIB_OFFSET);
+
+    // Fetch data
     const sessions = await prisma.pomodoroSession.findMany({
       where: {
         userId,
@@ -657,11 +680,35 @@ app.get('/stats/weekly', requireAuth, async (req, res) => {
       select: { focusSpentMinutes: true, createdAt: true },
     });
 
-    const minutesByDay = [0, 0, 0, 0, 0, 0, 0]; // Sun..Sat
+    // Handle empty data
+    if (!sessions || sessions.length === 0) {
+      return res.json({
+        start: start.toISOString(),
+        end: end.toISOString(),
+        minutesByDay: [0, 0, 0, 0, 0, 0, 0],
+        totalMinutes: 0,
+      });
+    }
+
+    // Safe aggregation
+    const minutesByDay = [0, 0, 0, 0, 0, 0, 0]; // Sun(0) .. Sat(6)
+
     for (const s of sessions) {
-      const d = new Date(s.createdAt);
-      const idx = d.getDay();
-      minutesByDay[idx] += s.focusSpentMinutes || 0;
+      // createdAt can be Date already (Prisma) but guard anyway
+      if (!s?.createdAt) continue;
+
+      // 1) DB time is UTC
+      const dbDate = new Date(s.createdAt);
+      if (Number.isNaN(dbDate.getTime())) continue;
+
+      // 2) Shift to WIB (UTC+7) manually
+      const wibDate = new Date(dbDate.getTime() + WIB_OFFSET);
+
+      // 3) Bucket by WIB day
+      const idx = wibDate.getUTCDay();
+      if (idx >= 0 && idx <= 6) {
+        minutesByDay[idx] += s.focusSpentMinutes || 0;
+      }
     }
 
     const totalMinutes = minutesByDay.reduce((a, b) => a + b, 0);
@@ -673,12 +720,20 @@ app.get('/stats/weekly', requireAuth, async (req, res) => {
       totalMinutes,
     });
   } catch (err) {
+    console.error('❌ Error in /stats/weekly:', err);
     return res.status(500).json({ message: 'Failed to compute weekly stats' });
   }
 });
 
 const port = Number(process.env.PORT || 4000);
 app.listen(port, () => {
+  if (!process.env.JWT_SECRET) {
+    // eslint-disable-next-line no-console
+    console.warn(
+      '⚠️  WARNING: JWT_SECRET is NOT set. Auth endpoints will return 500 and users will get logged out (401) if tokens cannot be verified.\n' +
+        '    Fix: set JWT_SECRET in backend .env to a strong random value and restart the server.'
+    );
+  }
   // eslint-disable-next-line no-console
   console.log(`Studia backend running on http://localhost:${port}`);
 });

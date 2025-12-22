@@ -23,7 +23,6 @@ const Statistik = () => {
     const [weeklyData, setWeeklyData] = useState([0, 0, 0, 0, 0, 0, 0]);
     const [totalMinutes, setTotalMinutes] = useState(0);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState('');
 
     const token = useMemo(() => localStorage.getItem('userToken'), []);
 
@@ -32,9 +31,7 @@ const Statistik = () => {
             console.group("🔍 DEBUG: Load Statistik");
             
             if (!token) {
-                setError('Anda belum login.');
-                setLoading(false);
-                console.groupEnd();
+                navigate('/login');
                 return;
             }
 
@@ -45,6 +42,11 @@ const Statistik = () => {
                 
                 const data = await res.json().catch(() => ({}));
                 console.log("1. Data Mentah dari Backend (Sun-Sat):", data.minutesByDay);
+
+                if (res.status === 401) {
+                    navigate('/login');
+                    return;
+                }
 
                 if (!res.ok) throw new Error(data?.message || 'Gagal memuat statistik');
 
@@ -68,7 +70,8 @@ const Statistik = () => {
 
             } catch (e) {
                 console.error("❌ Error Fetching:", e);
-                setError('Gagal memuat statistik.');
+                // Any auth-related failures should kick the user out immediately
+                navigate('/login');
             } finally {
                 setLoading(false);
                 console.groupEnd();
@@ -76,7 +79,7 @@ const Statistik = () => {
         };
 
         loadStats();
-    }, [API_BASE_URL, token]);
+    }, [API_BASE_URL, token, navigate]);
 
     const totalHours = Math.floor(totalMinutes / 60);
     const totalMinsPart = totalMinutes % 60;
@@ -134,7 +137,6 @@ const Statistik = () => {
                                     </>
                                 )}
                             </div>
-                            {!loading && error && <p style={{ marginTop: 10, color: '#b91c1c' }}>{error}</p>}
                         </div>
 
                         {/* GRAFIK MINGGUAN */}
