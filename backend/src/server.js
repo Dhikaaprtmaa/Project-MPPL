@@ -179,23 +179,27 @@ app.get('/schedules', requireAuth, async (req, res) => {
   }
 });
 
-// --- SEARCH (Schedules + Pomodoro Sessions) ---
-// GET /search?q=...&type=Semua|Jadwal|Sesi Pomodoro
+// --- SEARCH (Schedules + Pomodoro Sessions + Tips Belajar) ---
+// GET /search?q=...&type=Jadwal|Sesi Pomodoro|Tips
+// Notes:
+// - We intentionally allow an initial "search everything" without a type filter.
+// - If q is empty, we return empty (avoid dumping all data).
 app.get('/search', requireAuth, async (req, res) => {
   const userId = Number(req.user?.sub);
   const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
-  const type = typeof req.query.type === 'string' ? req.query.type : 'Semua';
+  const type = typeof req.query.type === 'string' ? req.query.type : '';
 
-  const allowSchedules = type === 'Semua' || type === 'Jadwal';
-  const allowPomodoros = type === 'Semua' || type === 'Sesi Pomodoro';
-
-  if (!allowSchedules && !allowPomodoros) {
+  // Keep behavior conservative: no query => no results.
+  if (!q) {
     return res.json({ results: [] });
   }
 
-  // Optional: if query is empty, return empty to avoid dumping all data
-  // (keep behavior conservative)
-  if (!q) {
+  const allowAll = !type;
+  const allowSchedules = allowAll || type === 'Jadwal';
+  const allowPomodoros = allowAll || type === 'Sesi Pomodoro';
+  const allowTips = allowAll || type === 'Tips';
+
+  if (!allowSchedules && !allowPomodoros && !allowTips) {
     return res.json({ results: [] });
   }
 
@@ -247,6 +251,31 @@ app.get('/search', requireAuth, async (req, res) => {
           desc: `${p.focusMinutes} menit fokus / ${p.breakMinutes} menit istirahat`,
           id: `pomodoro-${p.id}`,
           route: `/pandoromo?sessionId=${p.id}`,
+        }))
+      );
+    }
+
+    if (allowTips) {
+      const tips = await prisma.studyTip.findMany({
+        where: {
+          OR: [
+            { title: { contains: q, mode: 'insensitive' } },
+            { content: { contains: q, mode: 'insensitive' } },
+            { category: { contains: q, mode: 'insensitive' } },
+          ],
+        },
+        orderBy: { createdAt: 'desc' },
+        select: { id: true, title: true, content: true, category: true, createdAt: true },
+      });
+
+      results.push(
+        ...tips.map((t) => ({
+          type: 'Tips',
+          title: t.title,
+          desc: t.category,
+          id: `tip-${t.id}`,
+          content: t.content,
+          route: null,
         }))
       );
     }
