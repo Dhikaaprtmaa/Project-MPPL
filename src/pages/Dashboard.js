@@ -5,6 +5,7 @@ import styles from './dashboard.module.css';
 import NavbarAvatar from '../components/NavbarAvatar';
 // Import Logo
 import studiaLogo from '../assets/logo.png'; 
+import { stopAllPomodoroTimersInStorage } from '../utils/pomodoroTimerCleanup';
 
 const Dashboard = () => {
     const navigate = useNavigate();
@@ -43,6 +44,7 @@ const Dashboard = () => {
     const handleStartSession = (sessionId) => {
         const token = localStorage.getItem('userToken');
         if (!token) {
+            stopAllPomodoroTimersInStorage();
             navigate('/login');
             return;
         }

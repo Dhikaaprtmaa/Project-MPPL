@@ -71,6 +71,11 @@ export const AuthProvider = ({ children }) => {
                 const { data } = await supabase.auth.getSession();
                 const session = data?.session;
 
+                if (process.env.NODE_ENV !== 'production') {
+                    // eslint-disable-next-line no-console
+                    console.debug('[auth:init] supabaseSession=', Boolean(session), 'hasUserToken=', Boolean(localStorage.getItem('userToken')));
+                }
+
                 if (session) {
                     // Ensure backend token exists (or refresh it)
                     const ok = await exchangeSupabaseToBackend(session);
@@ -99,7 +104,11 @@ export const AuthProvider = ({ children }) => {
 
         init();
 
-        // Keep state consistent if Supabase logs out in the background
+        // Keep state consistent if Supabase logs out in the background.
+        // IMPORTANT: Email/password login in this app does NOT create a Supabase session.
+        // So during refresh, Supabase can emit `nextSession=null` and we MUST NOT wipe
+        // the backend JWT (`userToken`) because that would force-log-out email users.
+        // Token clearing should happen only on explicit app logout or when backend returns 401.
         const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, nextSession) => {
             if (cancelled) return;
 
@@ -111,11 +120,14 @@ export const AuthProvider = ({ children }) => {
                 } finally {
                     if (!cancelled) setLoading(false);
                 }
-            } else {
-                localStorage.removeItem('userToken');
-                localStorage.removeItem('userInfo');
-                setIsAuthenticated(false);
+                return;
             }
+
+            // nextSession == null:
+            // If we still have a backend JWT, keep the user logged in.
+            // If no backend token exists, mark unauthenticated.
+            const token = localStorage.getItem('userToken');
+            setIsAuthenticated(Boolean(token));
         });
 
         return () => {

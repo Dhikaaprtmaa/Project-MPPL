@@ -5,6 +5,7 @@ import styles from './tambahJadwal.module.css';
 import NavbarAvatar from '../components/NavbarAvatar';
 // Import Logo
 import studiaLogo from '../assets/logo.png'; 
+import { stopAllPomodoroTimersInStorage } from '../utils/pomodoroTimerCleanup';
 
 const TambahJadwal = () => {
     const navigate = useNavigate();
@@ -30,6 +31,7 @@ const TambahJadwal = () => {
         e.preventDefault();
         const token = localStorage.getItem('userToken');
         if (!token) {
+            stopAllPomodoroTimersInStorage();
             alert('Anda belum login.');
             navigate('/login');
             return;

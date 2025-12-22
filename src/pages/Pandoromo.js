@@ -5,6 +5,7 @@ import styles from './pandoromo.module.css';
 import NavbarAvatar from '../components/NavbarAvatar';
 // Import Logo
 import studiaLogo from '../assets/logo.png'; 
+import { stopAllPomodoroTimersInStorage } from '../utils/pomodoroTimerCleanup';
 
 // Default durasi (fallback jika session belum dipilih)
 const DEFAULT_POMODORO_MINUTES = 25;
@@ -385,6 +386,7 @@ const Pandoromo = () => {
 
     const loadSessions = useCallback(async () => {
         if (!token) {
+            stopAllPomodoroTimersInStorage();
             navigate('/login');
             return;
         }
@@ -521,6 +523,8 @@ const Pandoromo = () => {
         const onBeforeUnload = () => {
             // attempt async flush (may be cancelled by browser)
             flushSpentMinutes();
+            // also stop persisted timer so it doesn't continue after closing the tab
+            stopAllPomodoroTimersInStorage();
         };
         window.addEventListener('beforeunload', onBeforeUnload);
         return () => window.removeEventListener('beforeunload', onBeforeUnload);

@@ -1,4 +1,5 @@
 import { supabase } from '../config/supabaseClient';
+import { stopAllPomodoroTimersInStorage } from './pomodoroTimerCleanup';
 
 /**
  * Unified logout handler for this app.
@@ -14,6 +15,9 @@ import { supabase } from '../config/supabaseClient';
  */
 export async function handleLogout(opts = {}) {
   const { navigate, redirect } = opts;
+
+  // Stop running Pomodoro timers immediately (UI + persisted state)
+  stopAllPomodoroTimersInStorage();
 
   // 1) CRITICAL: clears Supabase persisted session
   try {

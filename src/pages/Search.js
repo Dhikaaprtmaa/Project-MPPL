@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import styles from './search.module.css';
 import studiaLogo from '../assets/logo.png';
 import NavbarAvatar from '../components/NavbarAvatar';
+import { stopAllPomodoroTimersInStorage } from '../utils/pomodoroTimerCleanup';
 
 const SearchPage = () => {
     const navigate = useNavigate();
@@ -30,6 +31,7 @@ const SearchPage = () => {
     const runSearch = async (q, type) => {
         const token = localStorage.getItem('userToken');
         if (!token) {
+            stopAllPomodoroTimersInStorage();
             navigate('/login');
             return;
         }

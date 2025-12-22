@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import styles from './statistik.module.css';
 import NavbarAvatar from '../components/NavbarAvatar';
 import studiaLogo from '../assets/logo.png'; 
+import { stopAllPomodoroTimersInStorage } from '../utils/pomodoroTimerCleanup';
 
 const Statistik = () => {
     const navigate = useNavigate();
@@ -31,6 +32,7 @@ const Statistik = () => {
             console.group("🔍 DEBUG: Load Statistik");
             
             if (!token) {
+                stopAllPomodoroTimersInStorage();
                 navigate('/login');
                 return;
             }
@@ -44,6 +46,7 @@ const Statistik = () => {
                 console.log("1. Data Mentah dari Backend (Sun-Sat):", data.minutesByDay);
 
                 if (res.status === 401) {
+                    stopAllPomodoroTimersInStorage();
                     navigate('/login');
                     return;
                 }
@@ -71,6 +74,7 @@ const Statistik = () => {
             } catch (e) {
                 console.error("❌ Error Fetching:", e);
                 // Any auth-related failures should kick the user out immediately
+                stopAllPomodoroTimersInStorage();
                 navigate('/login');
             } finally {
                 setLoading(false);
