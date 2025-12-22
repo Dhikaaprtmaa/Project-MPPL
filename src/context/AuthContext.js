@@ -1,6 +1,7 @@
 // src/context/AuthContext.js
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { supabase } from '../config/supabaseClient';
 
 // 1. Buat Context Object
 const AuthContext = createContext();
@@ -10,19 +11,120 @@ export const useAuth = () => useContext(AuthContext);
 
 // 3. Provider Component
 export const AuthProvider = ({ children }) => {
-    // Cek di Local Storage saat aplikasi dimuat
-    const [isAuthenticated, setIsAuthenticated] = useState(
-        localStorage.getItem('userToken') ? true : false
-    );
+    const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [loading, setLoading] = useState(true);
     const navigate = useNavigate(); // Hook ini harus berada di dalam komponen yang dibungkus <BrowserRouter>
 
-    // Samakan dengan halaman lain (Profile, dsb). Default backend jalan di 4000.
-    const API_BASE_URL = process.env.REACT_APP_API_URL || process.env.REACT_APP_API_BASE_URL || 'http://localhost:4000';
+    const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:4000';
+
+    // Inisialisasi auth global.
+    // FIX race condition: keep `loading=true` until we finish:
+    // - Supabase getSession() resolves
+    // - AND (if Supabase session exists) backend JWT has been exchanged & stored
+    // - OR (if no Supabase session) localStorage token check completes
+    useEffect(() => {
+        let cancelled = false;
+
+        const exchangeSupabaseToBackend = async (session) => {
+            const email = session?.user?.email;
+            const userMeta = session?.user?.user_metadata || {};
+            const name = userMeta.full_name || userMeta.name || email;
+            const googleId = session?.user?.id;
+            if (!email) return false;
+
+            const res = await fetch(`${API_BASE_URL}/auth/google-login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, name, googleId }),
+            });
+
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data?.token) return false;
+
+            localStorage.setItem('userToken', data.token);
+            localStorage.setItem(
+                'userInfo',
+                JSON.stringify({
+                    name: data?.user?.name || name,
+                    email: data?.user?.email || email,
+                    photo: userMeta.avatar_url,
+                })
+            );
+            return true;
+        };
+
+        const validateBackendToken = async (token) => {
+            try {
+                const res = await fetch(`${API_BASE_URL}/me`, {
+                    headers: { Authorization: `Bearer ${token}` },
+                });
+                return res.status !== 401;
+            } catch {
+                // If backend is down, don't force logout.
+                return true;
+            }
+        };
+
+        const init = async () => {
+            try {
+                // 1) Always check Supabase session first (it may exist even if userToken is missing/expired)
+                const { data } = await supabase.auth.getSession();
+                const session = data?.session;
+
+                if (session) {
+                    // Ensure backend token exists (or refresh it)
+                    const ok = await exchangeSupabaseToBackend(session);
+                    if (!cancelled) setIsAuthenticated(Boolean(ok));
+                    return;
+                }
+
+                // 2) No Supabase session => fall back to backend token stored in localStorage
+                const token = localStorage.getItem('userToken');
+                if (!token) {
+                    if (!cancelled) setIsAuthenticated(false);
+                    return;
+                }
+
+                if (!cancelled) setIsAuthenticated(true);
+                const valid = await validateBackendToken(token);
+                if (!valid) {
+                    localStorage.removeItem('userToken');
+                    localStorage.removeItem('userInfo');
+                    if (!cancelled) setIsAuthenticated(false);
+                }
+            } finally {
+                if (!cancelled) setLoading(false);
+            }
+        };
+
+        init();
+
+        // Keep state consistent if Supabase logs out in the background
+        const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, nextSession) => {
+            if (cancelled) return;
+
+            if (nextSession) {
+                setLoading(true);
+                try {
+                    const ok = await exchangeSupabaseToBackend(nextSession);
+                    if (!cancelled) setIsAuthenticated(Boolean(ok));
+                } finally {
+                    if (!cancelled) setLoading(false);
+                }
+            } else {
+                localStorage.removeItem('userToken');
+                localStorage.removeItem('userInfo');
+                setIsAuthenticated(false);
+            }
+        });
+
+        return () => {
+            cancelled = true;
+            subscription?.unsubscribe();
+        };
+    }, [API_BASE_URL]);
 
     // Fungsi untuk Login (pakai backend)
-    // Return:
-    // - { ok: true }
-    // - { ok: false, message: string }
     const login = async (email, password) => {
         try {
             const res = await fetch(`${API_BASE_URL}/auth/login`, {
@@ -33,18 +135,17 @@ export const AuthProvider = ({ children }) => {
 
             const data = await res.json().catch(() => ({}));
             if (!res.ok) {
-                return { ok: false, message: data?.message || 'Login gagal' };
+                alert(data?.message || 'Login gagal');
+                return false;
             }
 
             localStorage.setItem('userToken', data.token);
             setIsAuthenticated(true);
             navigate('/dashboard');
-            return { ok: true };
+            return true;
         } catch (err) {
-            return {
-                ok: false,
-                message: 'Tidak bisa terhubung ke server backend. Pastikan backend sudah berjalan.',
-            };
+            alert('Tidak bisa terhubung ke server backend. Pastikan backend sudah berjalan.');
+            return false;
         }
     };
 
@@ -67,22 +168,23 @@ export const AuthProvider = ({ children }) => {
 
             const payload = await res.json().catch(() => ({}));
             if (!res.ok) {
-                return { ok: false, message: payload?.message || 'Sign up gagal' };
+                alert(payload?.message || 'Sign up gagal');
+                return false;
             }
 
+            alert('Pendaftaran berhasil! Silakan Login.');
             navigate('/login');
-            return { ok: true };
+            return true;
         } catch (err) {
-            return {
-                ok: false,
-                message: 'Tidak bisa terhubung ke server backend. Pastikan backend sudah berjalan.',
-            };
+            alert('Tidak bisa terhubung ke server backend. Pastikan backend sudah berjalan.');
+            return false;
         }
     };
 
 
     const value = {
         isAuthenticated,
+        loading,
         login,
         logout,
         signup,

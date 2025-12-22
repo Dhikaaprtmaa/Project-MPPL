@@ -16,12 +16,18 @@ import TipsBelajar from './pages/TipsBelajar';
 import Profile from './pages/Profile';
 import Pandoromo from './pages/Pandoromo'; 
 import SearchPage from './pages/Search'; 
+import FullScreenLoader from './components/FullScreenLoader';
 
 
 // --- Komponen Pembungkus untuk Rute yang Dilindungi (Protected Route) ---
 const ProtectedRoute = ({ children }) => {
-    const { isAuthenticated } = useAuth();
+    const { isAuthenticated, loading } = useAuth();
     const location = useLocation();
+
+    // Prevent redirect race condition on refresh: wait for auth initialization.
+    if (loading) {
+        return <FullScreenLoader label="Menyiapkan sesi..." />;
+    }
 
     // Jika user belum login, arahkan ke halaman login
     if (!isAuthenticated) {
@@ -109,8 +115,13 @@ const AppRoutes = () => {
                 // Jika login berhasil, jalankan bridge
                 bridgeSessionToLocal(nextSession);
             } else {
-                // Jika logout, bersihkan session state
-                localStorage.removeItem('userToken');
+                // IMPORTANT:
+                // Do NOT clear `userToken` here.
+                // Email/password login does not create a Supabase session, so on refresh
+                // this callback can run with `nextSession=null` and would incorrectly wipe
+                // the backend JWT, causing "logout after 2x refresh".
+                // Token clearing should happen only on explicit app logout or when the backend
+                // says the token is invalid (401).
             }
         });
 
